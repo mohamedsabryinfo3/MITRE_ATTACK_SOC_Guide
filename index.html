@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="دليل عربي تفاعلي احترافي لتعلم MITRE ATT&CK v20.1 واستخدامه عملياً داخل SOC L1/L2 — تهديدات الذكاء الاصطناعي، الصيد الاستباقي، مقاييس SOC، و Detection-as-Code.">
+<meta name="author" content="SOC / Cybersecurity Professional Edition — Obsidian 4.0">
+<meta name="theme-color" content="#08090d">
+<title>MITRE ATT&CK | الدليل العملي الاحترافي لمحلل SOC — v20.1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 12 45 44h-7l-2.5-7h-7L26 44h-7z' fill='%2306070b'/%3E%3C/svg%3E">
+<style>
+/* ====== MITRE ATT&CK SOC GUIDE — OBSIDIAN 4.0 (world-class dark) ====== */
+:root{
+  --bg:#08090d; --bg-soft:#0d0f16; --bg-deep:#060709;
+  --card:rgba(255,255,255,.024); --card-2:rgba(255,255,255,.05); --card-solid:#101219;
+  --text:#eceef6; --text-2:#a3a9bd; --faint:#6d7389;
+  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.16);
+  --acc:#22d3ee; --acc-2:#818cf8; --grad:linear-gradient(135deg,#22d3ee 0%,#818cf8 100%);
+  --blue:#60a5fa; --green:#34d399; --red:#f87171; --yellow:#fbbf24; --purple:#a78bfa; --orange:#fb923c; --cyan:#22d3ee;
+  --glow-acc:rgba(34,211,238,.16);
+  --shadow:0 24px 70px -18px rgba(0,0,0,.65);
+  --shadow-sm:0 10px 34px -14px rgba(0,0,0,.55);
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --font:"Segoe UI","Noto Sans Arabic",system-ui,-apple-system,Tahoma,Arial,sans-serif;
+  --mono:"Cascadia Code","SF Mono",Consolas,"Courier New",monospace;
+  --nav-h:60px; --rail-h:46px;
+}
+body.light{
+  --bg:#f7f8fb; --bg-soft:#ffffff; --bg-deep:#eef0f6;
+  --card:#ffffff; --card-2:#f2f4f9; --card-solid:#ffffff;
+  --text:#12141d; --text-2:#565d73; --faint:#8b91a5;
+  --line:rgba(13,17,35,.09); --line-2:rgba(13,17,35,.18);
+  --acc:#0891b2; --acc-2:#6366f1; --grad:linear-gradient(135deg,#0891b2 0%,#6366f1 100%);
+  --blue:#2563eb; --green:#059669; --red:#dc2626; --yellow:#d97706; --purple:#7c3aed; --orange:#ea580c; --cyan:#0891b2;
+  --glow-acc:rgba(8,145,178,.12);
+  --shadow:0 24px 60px -22px rgba(15,23,42,.22);
+  --shadow-sm:0 10px 30px -16px rgba(15,23,42,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + var(--rail-h) + 26px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15.5px;line-height:1.95;transition:background .3s,color .3s;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,textarea,select{font:inherit}
+::selection{background:rgba(129,140,248,.35);color:var(--text)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+.skip{position:absolute;right:-9999px}
+.skip:focus{right:12px;top:12px;z-index:2000;background:var(--card-solid);border:1px solid var(--line-2);padding:8px 14px;border-radius:8px}
+
+/* ===== reading progress ===== */
+.progress-track{height:2.5px;position:fixed;top:0;left:0;right:0;z-index:1200;background:transparent}
+.progress-bar{height:2.5px;width:0;background:var(--grad);box-shadow:0 0 12px var(--glow-acc);transition:width .12s}
+
+/* ===== top nav ===== */
+.sticky-head{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1240px;margin:auto;padding:10px clamp(14px,3vw,26px);min-height:var(--nav-h);display:flex;align-items:center;gap:14px;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font:900 15px var(--mono);color:#06070b;box-shadow:0 6px 18px var(--glow-acc);flex:none}
+.brand-mark svg{width:20px;height:20px}
+.brand .b-name{font-size:15.5px;letter-spacing:.2px}
+.brand small{display:block;color:var(--faint);font-weight:600;font-size:10.5px;margin-top:-3px;letter-spacing:.4px}
+.nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;transition:.18s;cursor:pointer;backdrop-filter:blur(6px)}
+.btn:hover{border-color:var(--line-2);background:var(--card-2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 22px -6px var(--glow-acc)}
+.btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.subtle{background:transparent}
+kbd{font-family:var(--mono);font-size:10.5px;background:var(--card-2);border:1px solid var(--line);padding:1px 7px;border-radius:6px;color:var(--text-2)}
+
+/* ===== chapter rail ===== */
+.rail{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px clamp(14px,3vw,26px);min-height:var(--rail-h);border-top:1px solid var(--line)}
+.rail::-webkit-scrollbar{display:none}
+.rail-sep{flex:none;width:4px;height:4px;border-radius:50%;background:var(--faint);opacity:.5;margin:0 8px}
+.navlink{flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid transparent;border-radius:999px;color:var(--text-2);font-size:12.5px;font-weight:600;white-space:nowrap;transition:.16s}
+.navlink b{font:700 10.5px var(--mono);min-width:21px;height:21px;display:inline-grid;place-items:center;background:var(--card-2);border:1px solid var(--line);color:var(--text-2);border-radius:7px;transition:.16s}
+.navlink:hover{color:var(--text);background:var(--card);border-color:var(--line);text-decoration:none}
+.navlink.active{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-color:color-mix(in srgb,var(--acc) 32%,transparent)}
+.navlink.active b{background:var(--grad);color:#fff;border-color:transparent}
+.new-badge{font-size:9px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent);padding:0 7px;font-weight:800;border-radius:99px;letter-spacing:.4px}
+
+/* ===== layout ===== */
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,26px)}
+main{display:block;padding-bottom:10px}
+
+/* ===== hero ===== */
+.hero{position:relative;margin-top:clamp(26px,5vh,64px);padding:clamp(40px,6vw,84px) clamp(20px,4vw,60px) clamp(36px,5vw,64px);text-align:center;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:
+ radial-gradient(600px 220px at 50% -40px,color-mix(in srgb,var(--acc) 13%,transparent),transparent 70%),
+ radial-gradient(500px 260px at 85% 0%,color-mix(in srgb,var(--acc-2) 12%,transparent),transparent 70%),
+ var(--bg-soft);box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(560px 300px at 50% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(560px 300px at 50% 0%,#000 0%,transparent 75%);opacity:.5;pointer-events:none}
+.hero>*{position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;font:700 11.5px var(--mono);letter-spacing:1.2px;color:var(--text-2);border:1px solid var(--line-2);background:var(--card);border-radius:999px;padding:7px 16px;margin-bottom:26px;backdrop-filter:blur(8px)}
+.hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hero h1{margin:0 auto 18px;font-size:clamp(28px,4.6vw,52px);line-height:1.5;font-weight:800;max-width:960px;letter-spacing:-.3px}
+.hero .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.hero p{color:var(--text-2);max-width:780px;margin:0 auto;font-size:clamp(14.5px,1.6vw,17px)}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.cta{display:inline-flex;align-items:center;gap:9px;padding:13px 30px;border-radius:999px;font-weight:800;font-size:15.5px;transition:.2s;border:1px solid transparent}
+.cta.primary{background:var(--grad);color:#fff;box-shadow:0 12px 32px -8px var(--glow-acc)}
+.cta.primary:hover{transform:translateY(-2px);filter:brightness(1.12);text-decoration:none;box-shadow:0 18px 44px -8px var(--glow-acc)}
+.cta.ghost{border-color:var(--line-2);color:var(--text);background:var(--card);backdrop-filter:blur(8px)}
+.cta.ghost:hover{background:var(--card-2);transform:translateY(-2px);text-decoration:none;border-color:var(--acc)}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+.meta-pill{font:600 11.5px var(--mono);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text-2);backdrop-filter:blur(6px)}
+
+/* ===== ticker (subtle) ===== */
+.ticker{margin-top:22px;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;direction:ltr;backdrop-filter:blur(6px)}
+.ticker-inner{display:flex;width:max-content;gap:2.4rem;padding:8px 0;font:600 11.5px var(--mono);letter-spacing:.6px;white-space:nowrap;color:var(--faint);animation:tick 55s linear infinite}
+.ticker-inner span b{color:var(--acc);font-weight:800}
+.ticker:hover .ticker-inner{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ===== stats ===== */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:20px 18px 17px;transition:.2s;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;top:0;right:0;left:0;height:2px;background:var(--grad);opacity:.7}
+.stat:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+.stat strong{display:block;font:800 clamp(28px,3vw,40px)/1.2 var(--mono);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px}
+.stat span{font-size:12.5px;color:var(--text-2)}
+
+/* ===== callouts ===== */
+.callout{border:1px solid var(--line);border-right:3px solid var(--acc);border-radius:var(--r-md);padding:16px 18px;margin:18px 0;background:color-mix(in srgb,var(--acc) 6%,var(--card));font-size:14.5px;backdrop-filter:blur(6px)}
+.callout strong{display:block;margin-bottom:4px;font-weight:800}
+.callout.good{border-right-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--card))}
+.callout.warn{border-right-color:var(--yellow);background:color-mix(in srgb,var(--yellow) 8%,var(--card))}
+.callout.danger{border-right-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--card))}
+.callout.strong{border-right-color:var(--purple);background:color-mix(in srgb,var(--purple) 8%,var(--card))}
+.muted{color:var(--text-2)}
+
+/* ===== sections ===== */
+.section{margin-top:34px;padding:clamp(20px,3vw,36px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);position:relative}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.section h2{margin:0;font-size:clamp(19px,2.4vw,26px);line-height:1.55;font-weight:800;max-width:900px;letter-spacing:-.2px}
+.section h2 .num{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 7px;background:var(--grad);color:#fff;font:800 15px var(--mono);border-radius:11px;margin-left:11px;box-shadow:0 6px 16px -4px var(--glow-acc);vertical-align:-4px}
+.section h3{font-size:17px;margin:28px 0 12px;font-weight:800}
+.section h3:before{content:"";display:inline-block;width:5px;height:16px;border-radius:3px;background:var(--grad);margin-left:9px;vertical-align:-2px}
+.section p{margin:10px 0;color:var(--text-2)}
+.section li{margin:6px 0;color:var(--text-2)}
+.section ul,.section ol{padding-right:24px;margin:8px 0}
+.section p b,.section li b,.section td b{color:var(--text)}
+.tag{display:inline-block;font:600 11px var(--mono);padding:3px 11px;border:1px solid var(--line-2);background:var(--card);color:var(--text-2);margin:2px;border-radius:999px;letter-spacing:.4px}
+.tag.new{border-color:color-mix(in srgb,var(--green) 40%,transparent);color:var(--green);background:color-mix(in srgb,var(--green) 10%,transparent)}
+
+/* ===== grids & cards ===== */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{padding:18px;background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--r-md);min-width:0;transition:.2s}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.card h3,.card h4{margin:0 0 9px;font-size:15px;font-weight:800}
+.card p{font-size:13px;color:var(--text-2);margin:0}
+.card .icon{font-size:22px;margin-bottom:8px;display:inline-block}
+.card strong{color:var(--text)}
+
+/* ===== tables ===== */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);margin:16px 0;background:var(--bg-soft)}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th{background:var(--card-2);color:var(--text-2);font:700 11.5px var(--mono);letter-spacing:.6px;text-align:right;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--text-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .14s}
+tbody tr:hover td{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+td code,code{font-family:var(--mono);direction:ltr;unicode-bidi:embed;background:var(--card-2);border:1px solid var(--line);color:var(--acc);padding:1px 8px;font-size:.9em;font-weight:600;border-radius:7px}
+
+/* ===== flow / pyramid ===== */
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:16px 0}
+.flow .step{flex:1 1 132px;padding:13px;background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--r-sm);text-align:center;font-size:13px;color:var(--text-2);transition:.18s}
+.flow .step:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.flow .arrow{align-self:center;font:800 17px var(--mono);color:var(--acc);opacity:.8}
+.flow .step b{display:block;color:var(--acc);font:800 11.5px var(--mono);letter-spacing:.6px;margin-bottom:3px}
+.pyramid{display:grid;gap:10px;max-width:860px;margin:18px auto}
+.pyramid div{margin:auto;text-align:center;padding:13px 16px;border:1px solid var(--line);background:var(--bg-soft);border-radius:var(--r-sm);font-size:13.5px;color:var(--text-2)}
+.pyramid .w1{width:100%}.pyramid .w2{width:88%}.pyramid .w3{width:76%}.pyramid .w4{width:64%}
+
+/* ===== tactics ===== */
+.tactic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tactic{border:1px solid var(--line);background:var(--bg-soft);padding:14px;border-radius:var(--r-sm);transition:.18s}
+.tactic:hover{border-color:color-mix(in srgb,var(--blue) 45%,transparent);transform:translateY(-2px)}
+.tactic b{display:block;color:var(--blue);font-size:13.5px;font-weight:800;font-family:var(--mono)}
+.tactic span{display:block;color:var(--text-2);font-size:12.5px;margin-top:4px}
+.tactic small{color:var(--acc);font:700 10.5px var(--mono);direction:ltr;display:block;margin-top:6px;opacity:.85}
+.tactic.t-ai{border-color:color-mix(in srgb,var(--purple) 40%,transparent);background:color-mix(in srgb,var(--purple) 7%,var(--bg-soft))}
+.tactic.t-ai b{color:var(--purple)}
+
+/* ===== details ===== */
+.details{border:1px solid var(--line);margin:10px 0;background:var(--bg-soft);border-radius:var(--r-sm);overflow:hidden;transition:border-color .16s}
+.details[open]{border-color:var(--line-2)}
+.details summary{padding:13px 16px;cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:10px;transition:.14s;color:var(--text)}
+.details summary::-webkit-details-marker{display:none}
+.details summary:hover{color:var(--acc)}
+.details summary:after{content:"＋";font:700 15px var(--mono);color:var(--acc);opacity:.85}
+.details[open] summary:after{content:"－"}
+.details[open] summary{border-bottom:1px solid var(--line)}
+.details .inside{padding:6px 16px 15px;font-size:13.5px;color:var(--text-2)}
+
+/* ===== search & filters ===== */
+.search-box{display:flex;gap:10px;align-items:center;margin:12px 0 14px;flex-wrap:wrap}
+.search-box input{flex:1;min-width:180px;padding:11px 16px;border:1px solid var(--line-2);background:var(--bg-soft);color:var(--text);outline:none;border-radius:var(--r-sm);transition:.16s}
+.search-box input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow-acc)}
+.search-box input::placeholder{color:var(--faint)}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{font:600 11.5px var(--mono);padding:5px 14px;border:1px solid var(--line-2);background:var(--card);color:var(--text-2);cursor:pointer;transition:.15s;user-select:none;border-radius:999px;letter-spacing:.3px}
+.chip:hover{color:var(--text);border-color:var(--acc);transform:translateY(-1px)}
+.chip.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px var(--glow-acc)}
+
+/* ===== tech cards ===== */
+.tech-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tech-card{padding:17px;border:1px solid var(--line);background:var(--bg-soft);border-radius:var(--r-md);transition:.2s;position:relative}
+.tech-card:hover{border-color:color-mix(in srgb,var(--acc) 45%,transparent);transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+.tech-card h4{margin:0 0 7px;font-size:14.5px;font-weight:800}
+.tech-card p{font-size:12.5px;color:var(--text-2);margin:5px 0}
+.tech-card .id{display:inline-block;font:800 11.5px var(--mono);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);color:var(--acc);padding:2px 11px;margin-bottom:9px;letter-spacing:1px;direction:ltr;border-radius:7px}
+.tech-card a{font-size:11.5px;font-family:var(--mono)}
+.tech-card.ai-tech{border-color:color-mix(in srgb,var(--purple) 40%,transparent);background:color-mix(in srgb,var(--purple) 7%,var(--bg-soft))}
+.tech-card.ai-tech .id{background:color-mix(in srgb,var(--purple) 15%,transparent);border-color:color-mix(in srgb,var(--purple) 40%,transparent);color:var(--purple)}
+
+/* ===== checklists ===== */
+.checklist{display:grid;gap:10px}
+.check-row{display:flex;gap:11px;align-items:flex-start;padding:12px 15px;background:var(--bg-soft);border:1px solid var(--line);font-size:13.5px;color:var(--text-2);cursor:pointer;transition:.16s;border-radius:var(--r-sm)}
+.check-row:hover{border-color:var(--acc);transform:translateX(-2px)}
+.check-row input{appearance:none;width:19px;height:19px;margin-top:6px;flex:none;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;display:inline-block;border-radius:6px;transition:.14s}
+.check-row input:checked{background:var(--grad);border-color:transparent;box-shadow:0 4px 12px -3px var(--glow-acc)}
+.check-row.done span{text-decoration:line-through;color:var(--faint)}
+.progress-mini{height:8px;background:var(--card-2);border:1px solid var(--line);overflow:hidden;margin:10px 0;border-radius:99px}
+.progress-mini div{height:100%;background:var(--grad);width:0;transition:width .25s;border-radius:99px}
+.progress-caption{display:flex;justify-content:space-between;font:600 11.5px var(--mono);color:var(--faint)}
+
+/* ===== quiz ===== */
+.quiz-q{padding:18px;border:1px solid var(--line);background:var(--bg-soft);margin:14px 0;border-radius:var(--r-md)}
+.quiz-q h4{margin:0 0 13px;font-size:15px;font-weight:800}
+.quiz-q .qcat{font:800 10.5px var(--mono);color:var(--purple);letter-spacing:1px;display:inline-block;margin-bottom:6px;border:1px solid color-mix(in srgb,var(--purple) 40%,transparent);background:color-mix(in srgb,var(--purple) 10%,transparent);padding:1px 10px;border-radius:99px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;margin:3px 0;cursor:pointer;font-size:13.5px;color:var(--text-2);transition:.13s;border:1px solid transparent;border-radius:var(--r-sm)}
+.option:hover{background:var(--card);border-color:var(--line);color:var(--text)}
+.option input{appearance:none;width:17px;height:17px;margin-top:6px;flex:none;border:1.5px solid var(--line-2);background:var(--card);border-radius:50%;cursor:pointer;transition:.13s}
+.option input:checked{background:var(--grad);border-color:transparent;box-shadow:0 0 0 3px var(--glow-acc)}
+.feedback{font-size:13px;margin-top:10px;padding:9px 14px;border-radius:var(--r-sm);display:inline-block}
+.feedback.correct{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+.feedback.wrong{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.quiz-result{padding:20px;border:1px solid var(--line);margin-top:16px;background:var(--bg-soft);border-radius:var(--r-md);display:none;text-align:center}
+.quiz-result b{font:800 24px var(--mono);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ===== flashcards ===== */
+.flashcard{perspective:1100px;max-width:640px;margin:18px auto;cursor:pointer}
+.flash-inner{position:relative;min-height:175px;transition:transform .55s;transform-style:preserve-3d}
+.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line-2);border-radius:var(--r-lg);padding:28px;display:grid;place-items:center;text-align:center;background:var(--bg-soft);box-shadow:var(--shadow-sm)}
+.flash-face.back{transform:rotateY(180deg);background:radial-gradient(400px 160px at 50% 0%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%),var(--bg-soft)}
+.flash-face strong{font-size:21px;font-weight:800;max-width:560px;line-height:1.75}
+.flash-face.front strong{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.flash-face span{font-size:11.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ===== code / templates ===== */
+.template{background:var(--bg-deep);color:#9decf5;border:1px solid var(--line-2);border-radius:var(--r-md);padding:17px;white-space:pre-wrap;direction:rtl;font-size:13px;overflow:auto;font-family:var(--font);box-shadow:var(--shadow-sm)}
+.template.ltr{direction:ltr;text-align:left;font-size:12.5px;font-family:var(--mono)}
+.copy-btn{float:left;margin-top:8px}
+
+/* ===== sources ===== */
+.source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.source{padding:15px;border:1px solid var(--line);background:var(--bg-soft);font-size:13px;transition:.18s;border-radius:var(--r-sm)}
+.source:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.source b{display:block;margin-bottom:5px;font-size:13.5px;font-weight:800}
+.source a{font:600 11.5px var(--mono)}
+.source.cat-official{border-right:3px solid var(--blue)}
+.source.cat-vendor{border-right:3px solid var(--green)}
+.source.cat-community{border-right:3px solid var(--purple)}
+
+/* ===== playground ===== */
+.playground{border:1px solid color-mix(in srgb,var(--purple) 35%,transparent);padding:20px;background:color-mix(in srgb,var(--purple) 6%,var(--bg-soft));border-radius:var(--r-lg)}
+.pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.pg-cell{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 15px;border:1px solid var(--line);background:var(--bg-soft);font-size:13px;font-weight:600;color:var(--text-2);cursor:pointer;user-select:none;transition:.16s;border-radius:var(--r-sm)}
+.pg-cell:hover{border-color:var(--purple);transform:translateY(-2px)}
+.pg-cell .pg-id{font:700 11px var(--mono);direction:ltr;color:var(--blue)}
+.pg-cell .pg-lv{font:800 10.5px var(--mono);padding:3px 11px;border-radius:99px;min-width:64px;text-align:center;border:1px solid transparent}
+.pg-lv[data-lv="1"]{background:color-mix(in srgb,var(--cyan) 14%,transparent);color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 40%,transparent)}
+.pg-lv[data-lv="2"]{background:color-mix(in srgb,var(--yellow) 14%,transparent);color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 40%,transparent)}
+.pg-lv[data-lv="3"]{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)}
+.pg-lv[data-lv="4"]{background:var(--grad);color:#fff}
+.pg-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.pg-summary .card{text-align:center;padding:14px}
+.pg-summary .card strong{font:800 24px var(--mono);background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pg-hint{font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+
+/* ===== modals ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,6,12,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:1300;display:none;align-items:flex-start;justify-content:center;padding:11vh 16px 16px}
+.modal-overlay.open{display:flex}
+.modal{width:100%;max-width:660px;background:var(--bg-soft);border:1px solid var(--line-2);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.modal input[type="text"],.modal input[type="search"]{width:100%;padding:16px 18px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);outline:none;font-size:15px}
+.modal input:disabled{color:var(--faint)}
+.modal-results{max-height:52vh;overflow:auto;padding:8px}
+.modal-result{display:block;width:100%;text-align:right;background:transparent;border:1px solid transparent;color:var(--text);padding:11px 13px;font-size:13.5px;cursor:pointer;font-weight:600;border-radius:var(--r-sm);transition:.13s}
+.modal-result:hover,.modal-result.sel{border-color:var(--line-2);background:var(--card-2)}
+.modal-result small{display:block;color:var(--faint);font-size:11px;margin-top:3px;font-family:var(--mono)}
+.modal-result .r-id{font:700 11px var(--mono);color:var(--acc);direction:ltr}
+.modal-hint{padding:10px 16px;border-top:1px solid var(--line);font:600 11px var(--mono);color:var(--faint);display:flex;justify-content:space-between;background:var(--card)}
+.io-area{width:100%;min-height:140px;background:var(--bg-deep);border:1px solid var(--line-2);color:var(--text-2);padding:12px;font-family:var(--mono);font-size:11px;direction:ltr;text-align:left;resize:vertical;border-radius:var(--r-sm)}
+
+/* ===== back to top ===== */
+.to-top{position:fixed;bottom:22px;left:22px;width:46px;height:46px;border:1px solid var(--line-2);background:var(--bg-soft);color:var(--acc);font:700 17px var(--mono);z-index:800;opacity:0;pointer-events:none;transition:.22s;transform:translateY(10px);border-radius:50%;backdrop-filter:blur(8px);cursor:pointer}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{border-color:var(--acc);box-shadow:0 0 0 4px var(--glow-acc)}
+
+/* ===== footer ===== */
+.foot{margin:44px auto 0;padding:28px 16px 38px;text-align:center;color:var(--faint);font:600 11.5px var(--mono);border-top:1px solid var(--line)}
+
+/* ===== reveal ===== */
+.reveal{opacity:0;transform:translateY(18px)}
+.reveal.vis{opacity:1;transform:none;transition:opacity .5s,transform .5s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}.ticker-inner{animation:none!important}}
+
+/* ===== responsive ===== */
+@media(max-width:860px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tactic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  :root{--nav-h:96px}
+  html{scroll-padding-top:210px}
+  .btn .lbl,.btn kbd{display:none}
+  .btn{padding:7px 11px}
+  .brand small{display:none}
+  .nav-inner{padding-top:8px;padding-bottom:8px}
+}
+@media(max-width:650px){
+  .grid2,.grid3,.grid4,.tech-list,.source-list,.tactic-grid,.pg-grid{grid-template-columns:1fr}
+  .pg-summary{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section{margin-top:22px;padding:18px 14px}
+  .hero{margin-top:18px;border-radius:20px;padding:34px 18px 30px}
+  .hero-ctas .cta{width:100%;justify-content:center}
+  .to-top{width:42px;height:42px;bottom:14px;left:14px}
+  table{min-width:620px}
+  .flash-face strong{font-size:19px}
+}
+
+/* ===== print ===== */
+@media print{
+  :root{--bg:#fff;--bg-soft:#fff;--bg-deep:#f5f6f8;--card:#fff;--card-2:#f3f4f7;--text:#0a0c14;--text-2:#333a4d;--faint:#555c70;--line:#c8ccd8;--line-2:#aab0c0;--acc:#0a7f9e;--acc-2:#4f46e5;--grad:linear-gradient(135deg,#0a7f9e,#4f46e5);--blue:#1d4ed8;--green:#047857;--red:#b91c1c;--yellow:#a16207;--purple:#6d28d9;--orange:#c2410c;--cyan:#0a7f9e;--shadow:none;--shadow-sm:none}
+  body{background:#fff!important;font-size:12px}
+  .sticky-head,.rail,.ticker,.nav-actions,.copy-btn,.search-box,.quiz-controls,.progress-track,.to-top,.modal-overlay,.filter-chips,.pg-hint,.pg-tools,.hero-ctas{display:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+  .wrap{max-width:none;padding:0}
+  .hero,.section,.card,.details,.tactic,.tech-card,.source,.table-wrap,.quiz-q,.playground,.flashcard{box-shadow:none!important;break-inside:avoid;border:1px solid #c8ccd8!important;background:#fff!important}
+  .hero{border-radius:0;border:0!important;padding-top:0}
+  .hero:before{display:none}
+  .hero .grad-text,.stat strong,.quiz-result b,.pg-summary .card strong{background:none!important;-webkit-text-fill-color:initial;color:#0a0c14!important}
+  a{color:#1d4ed8;text-decoration:underline}
+  .section{margin-top:12px;border-radius:0}
+  .details .inside{display:block!important}
+  .template{color:#0a0c14!important;background:#f5f6f8!important;white-space:pre-wrap}
+  .flash-face{position:relative;min-height:90px}
+  .flash-face.back{display:none}
+  table{min-width:0}
+  th,td{font-size:9.5px;padding:5px 7px}
+  th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<div class="progress-track"><div class="progress-bar" id="readProgress"></div></div>
+<header class="sticky-head">
+<div class="nav-inner">
+  <div class="nav-brand">
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 20h-4l-1.4-3.4H9.4L8 20H4L12 3zm0 7.2L10.5 13h3L12 10.2z" fill="#06070b"/></svg></div>
+    <div><span class="b-name">ATT&CK <span style="color:var(--acc)">/</span> SOC Guide</span><small>الدليل التفاعلي الاحترافي — النسخة 4.0</small></div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn subtle" id="quickSearchBtn" type="button" title="بحث شامل في الدليل"><span class="ic">⌕</span><span class="lbl">بحث</span><kbd>Ctrl K</kbd></button>
+    <button class="btn subtle" id="progressBtn" type="button" title="تصدير / استيراد تقدمك"><span class="ic">⤓</span><span class="lbl">التقدم</span></button>
+    <button class="btn subtle" id="themeBtn" type="button"><span class="ic">◐</span><span class="lbl">المظهر</span></button>
+    <button class="btn subtle" id="expandBtn" type="button"><span class="ic">⇕</span><span class="lbl">فتح الأقسام</span></button>
+    <button class="btn" id="printBtn" type="button"><span class="ic">⎙</span><span class="lbl">طباعة</span></button>
+  </div>
+</div>
+<nav class="rail" aria-label="التنقل بين الأقسام">
+  <a class="navlink active" href="#intro"><b>01</b>ما هو ATT&CK؟</a>
+  <a class="navlink" href="#importance"><b>02</b>أهميته في SOC</a>
+  <a class="navlink" href="#structure"><b>03</b>مكونات الإطار</a>
+  <a class="navlink" href="#matrix"><b>04</b>Enterprise Matrix</a>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <a class="navlink" href="#workflow"><b>05</b>سير العمل</a>
+  <a class="navlink" href="#case"><b>06</b>حالة عملية</a>
+  <a class="navlink" href="#ransomware"><b>07</b>سلسلة الفدية <span class="new-badge">جديد</span></a>
+  <a class="navlink" href="#detection"><b>08</b>Detection & Logs</a>
+  <a class="navlink" href="#navigator"><b>09</b>Navigator + التغطية</a>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <a class="navlink" href="#ai"><b>10</b>تهديدات الذكاء الاصطناعي <span class="new-badge">جديد</span></a>
+  <a class="navlink" href="#hunting"><b>11</b>الصيد الاستباقي <span class="new-badge">جديد</span></a>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <a class="navlink" href="#memorize"><b>12</b>أحفظ إيه؟</a>
+  <a class="navlink" href="#prereq"><b>13</b>المتطلبات</a>
+  <a class="navlink" href="#plan"><b>14</b>خطة المذاكرة</a>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <a class="navlink" href="#metrics"><b>15</b>مقاييس SOC <span class="new-badge">جديد</span></a>
+  <a class="navlink" href="#dacode"><b>16</b>Detection-as-Code <span class="new-badge">جديد</span></a>
+  <a class="navlink" href="#quickref"><b>17</b>مرجع سريع</a>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <a class="navlink" href="#quiz"><b>18</b>الاختبار</a>
+  <a class="navlink" href="#sources"><b>19</b>المصادر</a>
+</nav>
+</header>
+<div class="wrap">
+<main id="main">
+<section class="hero" id="intro">
+  <div class="hero-badge"><i aria-hidden="true"></i>الدليل التفاعلي الاحترافي — ATT&CK v20.1</div>
+  <h1>من <span class="grad-text">فهم سلوك المهاجم</span> إلى اكتشافه واصطياده داخل الـ SOC</h1>
+  <p>مرجع عملي يشرح لك ما هو إطار MITRE ATT&CK، لماذا تستخدمه فرق الأمن، كيف تربط التنبيه بالأدلة والسجلات، وكيف تبني عليه صيداً استباقياً وقواعد كشف قابلة للقياس. الهدف أن تستخدم ATT&CK أثناء التحقيق والصيد، لا أن تحفظ المصفوفة كاملة.</p>
+  <div class="hero-ctas">
+    <a class="cta primary" href="#structure">ابدأ التعلم الآن</a>
+    <a class="cta ghost" href="#quiz">اختبر نفسك — 20 سؤالاً</a>
+  </div>
+  <div class="hero-meta">
+    <span class="meta-pill">الإصدار المرجعي: v20.1</span>
+    <span class="meta-pill">المجال: Enterprise</span>
+    <span class="meta-pill">المستوى: مبتدئ ← متوسط</span>
+    <span class="meta-pill">يعمل دون اتصال • قابل للطباعة</span>
+  </div>
+</section>
+<div class="ticker" aria-hidden="true"><div class="ticker-inner">
+  <span><b>T1059.001</b> POWERSHELL</span><span><b>T1110.003</b> PASSWORD SPRAYING</span><span><b>T1699</b> DIRECT PROMPT INJECTION</span><span><b>T1700</b> AI-ENABLED EXFILTRATION</span><span><b>T1003.001</b> LSASS MEMORY</span><span><b>T1490</b> INHIBIT SYSTEM RECOVERY</span><span><b>T1053.005</b> SCHEDULED TASK</span><span><b>T1685</b> DISABLE OR MODIFY TOOLS</span><span><b>T1021.001</b> RDP</span><span><b>T1566</b> PHISHING</span><span><b>T1486</b> DATA ENCRYPTED FOR IMPACT</span><span><b>ATLAS</b> AI THREAT LANDSCAPE</span><span><b>MTTD / MTTR</b> SOC METRICS</span><span><b>SIGMA</b> DETECTION-AS-CODE</span>
+  <span><b>T1059.001</b> POWERSHELL</span><span><b>T1110.003</b> PASSWORD SPRAYING</span><span><b>T1699</b> DIRECT PROMPT INJECTION</span><span><b>T1700</b> AI-ENABLED EXFILTRATION</span><span><b>T1003.001</b> LSASS MEMORY</span><span><b>T1490</b> INHIBIT SYSTEM RECOVERY</span><span><b>T1053.005</b> SCHEDULED TASK</span><span><b>T1685</b> DISABLE OR MODIFY TOOLS</span><span><b>T1021.001</b> RDP</span><span><b>T1566</b> PHISHING</span><span><b>T1486</b> DATA ENCRYPTED FOR IMPACT</span><span><b>ATLAS</b> AI THREAT LANDSCAPE</span><span><b>MTTD / MTTR</b> SOC METRICS</span><span><b>SIGMA</b> DETECTION-AS-CODE</span>
+</div></div>
+<div class="stats">
+  <div class="stat"><strong>15</strong><span>تكتيكاً في Enterprise وفق v20 (بعد انقسام Defense Evasion في v19)</span></div>
+  <div class="stat"><strong>227</strong><span>Technique في لقطة v20 المنشورة</span></div>
+  <div class="stat"><strong>479</strong><span>Sub-technique في لقطة v20 المنشورة</span></div>
+  <div class="stat"><strong>703</strong><span>Detection Strategies في Enterprise وفق لقطة v20</span></div>
+  <div class="stat"><strong>1,770</strong><span>Analytics في Enterprise وفق لقطة v20</span></div>
+  <div class="stat"><strong>106</strong><span>Data Components في Enterprise وفق لقطة v20</span></div>
+</div>
+<div class="callout good"><strong>الخلاصة التي تهم محلل SOC</strong>MITRE ATT&CK قاعدة معرفة (Knowledge Base) ونموذج مرجعي لسلوك الخصم: يساعدك على وصف ما يفعله المهاجم، وربط السلوك بالأدلة، وتحديد ما إذا كانت سجلاتك وقواعد الكشف تستطيع ملاحظته. هو ليس SIEM، وليس EDR، وليس ماسح ثغرات، ولا يثبت وقوع اختراق، ولا يقيّم أمن المؤسسة تلقائياً.</div>
+<div class="callout warn"><strong>تنبيه حول الإصدار</strong>الإصدار الحالي وفق سجل MITRE بتاريخ <b>13 ديسمبر 2026</b> هو <b>v20.1</b> (صدر v20 في 13 أكتوبر 2026). أما الأعداد الظاهرة هنا فهي لقطة منشورة ضمن تحديث v20 وليست أرقاماً ثابتة أو وعداً بأن كل عنصر لم يتغير في v20.1. قد تتغير الأسماء والعلاقات وحالة بعض العناصر بين الإصدارات؛ لذلك اكتب إصدار ATT&CK وتاريخ الرجوع إليه في تقاريرك المهمة.</div>
+<div class="callout strong"><strong>ما الجديد في هذه النسخة الاحترافية؟</strong>أُضيفت أقسام كاملة من منظور ممارس أمني: <b>سلسلة هجوم الفدية</b>، <b>تهديدات الذكاء الاصطناعي في v20</b> (Prompt Injection وAI-Enabled Exfiltration وغيرها)، <b>الصيد الاستباقي Threat Hunting</b>، <b>مقاييس SOC (MTTD/MTTR)</b>، <b>Detection-as-Code مع أمثلة Sigma</b>، ومختبر تغطية تفاعلي يحاكي فكرة Navigator، إضافة إلى بحث شامل في الدليل (Ctrl+K) وتوسيع الاختبار إلى 20 سؤالاً.</div>
+
+<section class="section reveal" id="importance">
+ <div class="section-head"><h2><span class="num">02</span>لماذا MITRE ATT&CK مهم؟ وما مدى استخدامه؟</h2><span class="tag">الفهم العملي أولاً</span></div>
+ <p>ATT&CK من الأطر المرجعية المعروفة في الأمن السيبراني؛ تستخدمه مؤسسات وفرق دفاعية ومحللو استخبارات التهديدات وفرق Red/Purple Team كـ<strong>لغة مشتركة</strong> لوصف سلوك المهاجم. لكن لا توجد نسبة واحدة دقيقة تقول إن كل SOC في العالم يستخدمه، كما أن درجة الاعتماد تختلف حسب حجم المؤسسة ونضج فريقها ومنتجاتها.</p>
+ <div class="grid2">
+  <article class="card"><div class="icon">🔎</div><h3>1) تحليل التنبيهات والتحقيق Incident Response</h3><p>تحويل وصف مبهم مثل «PowerShell مشبوه» إلى سلوك محدد، ثم البحث عن أدلة مرتبطة به، وربط الأنشطة ببعضها بدلاً من التعامل مع كل Alert منعزلاً.</p></article>
+  <article class="card"><div class="icon">🛡️</div><h3>2) Detection Engineering</h3><p>تصميم قواعد SIEM/EDR للكشف عن السلوك، وتحديد البيانات التي تحتاجها، واختبار القاعدة، وقياس جودة الكشف وتقليل الإنذارات الكاذبة.</p></article>
+  <article class="card"><div class="icon">🧭</div><h3>3) Threat Intelligence</h3><p>قراءة تقرير تهديد أو مجموعة مهاجمين، واستخراج السلوكيات والتقنيات المستخدمة، ثم تحويلها إلى عمليات بحث أو قواعد كشف ذات صلة ببيئة المؤسسة.</p></article>
+  <article class="card"><div class="icon">🧪</div><h3>4) Purple Team / Adversary Emulation</h3><p>اختبار هل تستطيع دفاعات المؤسسة ملاحظة سلوك محدد في بيئة مصرح بها، ثم مقارنة ما حدث بما كان متوقعاً وتحسين التسجيل والكشف والاستجابة.</p></article>
+  <article class="card"><div class="icon">🎯</div><h3>5) الصيد الاستباقي Threat Hunting</h3><p>بناء فرضيات صيد انطلاقاً من تقنيات ATT&CK ثم البحث في البيانات عن أدلة تنفيذها حتى دون وجود تنبيه مسبق — تفاصيل ذلك في القسم 11.</p></article>
+  <article class="card"><div class="icon">📊</div><h3>6) قياس التغطية والفجوات</h3><p>إظهار التقنيات التي تتوفر لها سجلات أو قواعد كشف أو اختبارات، وتحديد أين توجد فجوات حقيقية في الرؤية أو المراقبة — انظر القسم 15 عن المقاييس.</p></article>
+  <article class="card"><div class="icon">🗣️</div><h3>7) لغة مشتركة بين الفرق</h3><p>بدلاً من اختلاف الوصف بين SOC وThreat Intel وIncident Response، يمكن الإشارة إلى تقنية ومعرّفها وشرح الدليل الذي يدعم هذا التصنيف.</p></article>
+ </div>
+ <h3>هل ستستخدمه يومياً في وظيفة SOC L1؟</h3>
+ <p>ليس بالضرورة أن يفتح كل محلل مصفوفة MITRE مع كل Alert. في بعض البيئات يضيف SIEM أو EDR تصنيف ATT&CK تلقائياً، وفي بيئات أخرى يضيفه المحلل يدوياً في التذكرة أو تقرير الحادث. ما يهمك هو أن تفهم التصنيف وألا تثق به دون مراجعة الأدلة.</p>
+ <div class="table-wrap"><table><thead><tr><th>الدور</th><th>كيف يستفيد من ATT&CK؟</th><th>مستوى العمق المتوقع</th></tr></thead><tbody>
+ <tr><td><b>SOC L1</b></td><td>يفهم التقنية المحتملة، يراجع التنبيه والسياق، يجمع الأدلة، ويصعّد مع وصف منظم.</td><td>فهم التكتيكات والتقنيات الشائعة، والبحث عن IDs عند الحاجة.</td></tr>
+ <tr><td><b>SOC L2 / Incident Responder</b></td><td>يربط عدة أحداث، يحدد نطاق الحادث وتسلسله، يختبر الفرضيات ويقترح إجراءات احتواء.</td><td>فهم عميق للتقنيات والبدائل والمؤشرات والسجلات.</td></tr>
+ <tr><td><b>Detection Engineer</b></td><td>يبني Analytics وقواعد كشف، ويختبرها ويربطها بمصادر البيانات والتغطية.</td><td>تفاصيل Detection Strategy وData Components والاستعلامات.</td></tr>
+ <tr><td><b>Threat Intelligence</b></td><td>يحلل مجموعات وحملات وبرمجيات وسلوكيات الخصوم.</td><td>Groups / Software / Campaigns / Procedures والعلاقات بينها.</td></tr>
+ <tr><td><b>Threat Hunter</b></td><td>يبني فرضيات صيد من التقنيات ويحوّلها إلى استعلامات قابلة للتنفيذ.</td><td>فهم السلوك + مهارات استعلام متقدمة + معرفة حدود البيانات.</td></tr>
+ </tbody></table></div>
+</section>
+
+<section class="section reveal" id="structure">
+ <div class="section-head"><h2><span class="num">03</span>مكونات MITRE ATT&CK — افهم الهرم قبل حفظ الأسماء</h2></div>
+ <p>أهم فرق يجب أن يثبت في ذهنك: <b>Tactic = لماذا؟</b>، <b>Technique = كيف؟</b>، <b>Sub-technique = أي طريقة أكثر تحديداً؟</b>، و<b>Procedure = كيف نفّذها هذا الخصم فعلياً؟</b></p>
+ <div class="pyramid">
+  <div class="w1"><b>TACTIC — التكتيك (Why)</b><br><span class="muted">الهدف الذي يحاول المهاجم تحقيقه، مثل Credential Access.</span></div>
+  <div class="w2"><b>TECHNIQUE — التقنية (How)</b><br><span class="muted">السلوك العام لتحقيق الهدف، مثل Brute Force — T1110.</span></div>
+  <div class="w3"><b>SUB-TECHNIQUE — تقنية فرعية (Which specific way)</b><br><span class="muted">تفصيل أدق، مثل Password Spraying — T1110.003.</span></div>
+  <div class="w4"><b>PROCEDURE — التطبيق الفعلي</b><br><span class="muted">الأداة/الأمر/الأسلوب المحدد الذي لوحظ في حادث أو لدى مجموعة تهديد.</span></div>
+ </div>
+ <div class="callout"><strong>مثال بسيط</strong>الهدف هو الحصول على كلمات مرور = <b>Credential Access</b> (Tactic). السلوك هو تجربة كلمات مرور على حسابات متعددة = <b>Brute Force</b> (T1110). والطريقة هي تجربة كلمة مرور واحدة على عدد كبير من الحسابات = <b>Password Spraying</b> (T1110.003). طريقة التنفيذ الفعلية في بيئة معينة هي Procedure.</div>
+ <h3>المعرّفات التي ستراها</h3>
+ <div class="grid3">
+  <div class="card"><h3><code>TA####</code></h3><p>معرّف Tactic، مثل <code>TA0006</code> لـ Credential Access.</p></div>
+  <div class="card"><h3><code>T####</code></h3><p>معرّف Technique، مثل <code>T1110</code> لـ Brute Force.</p></div>
+  <div class="card"><h3><code>T####.###</code></h3><p>معرّف Sub-technique، مثل <code>T1110.003</code> لـ Password Spraying.</p></div>
+ </div>
+ <h3>مكونات أخرى ستقابلها أثناء البحث</h3>
+ <div class="grid2">
+  <div class="card"><h3>Matrix</h3><p>عرض ينظم التكتيكات والتقنيات حسب المجال مثل Enterprise أو Mobile أو ICS. هي طريقة استكشاف وليست تسلسلاً إلزامياً لكل هجوم.</p></div>
+  <div class="card"><h3>Platform</h3><p>المنصة التي يمكن أن تنطبق عليها التقنية، مثل Windows وLinux وmacOS وIaaS وSaaS وNetwork Devices وContainers.</p></div>
+  <div class="card"><h3>Groups / Software / Campaigns</h3><p>مجموعات تهديد، وأدوات/برمجيات مرتبطة بالخصوم، وحملات أو عمليات محددة. الربط في ATT&CK لا يعني أن كل نشاط منسوب لهم مؤكد في كل حادث.</p></div>
+  <div class="card"><h3>Mitigations</h3><p>إجراءات تقلل فرص تنفيذ التقنية أو أثرها؛ مثل إدارة الحسابات المميزة، MFA، تقييد الخدمات، والتسجيل والمراقبة.</p></div>
+ </div>
+ <h3>مجالات ATT&CK الثلاثة وما الذي تختاره لمسار SOC؟</h3>
+ <div class="grid3">
+  <div class="card"><h3>Enterprise</h3><p>بيئات الشركات: Windows وLinux وmacOS والشبكات والهوية والسحابة وSaaS وIaaS والحاويات. هذا هو المجال الأساسي الذي تبدأ به في SOC عام.</p></div>
+  <div class="card"><h3>Mobile</h3><p>سلوك الخصم على الأجهزة المحمولة، خصوصاً Android وiOS. تدرسه عندما تتطلب بيئة العمل مراقبة الهواتف والتطبيقات المحمولة.</p></div>
+  <div class="card"><h3>ICS</h3><p>أنظمة التحكم الصناعي والتقنيات التشغيلية OT/ICS. مهم للقطاعات الصناعية والطاقة والمرافق، لكنه ليس نقطة البداية المعتادة لمحلل SOC عام.</p></div>
+ </div>
+ <div class="callout"><strong>معلومة مهمة عن Cloud</strong>لا تبحث عن Matrix مستقلة باسم Cloud ضمن المجالات الثلاثة؛ كثير من منصات السحابة والهوية والخدمات السحابية تظهر كـPlatforms داخل Enterprise ATT&CK، مثل IaaS وSaaS وIdentity Provider.</div>
+ <h3>العلاقة بين التقنية والتكتيك ليست دائماً واحداً لواحد</h3>
+ <p>قد ترتبط Technique واحدة بأكثر من Tactic؛ لأن السلوك نفسه قد يخدم أهدافاً مختلفة حسب السياق. لذلك لا تفترض أن لكل Technique تكتيكاً واحداً فقط، ولا تصنف الحادث من عمود المصفوفة وحده. افتح صفحة التقنية واقرأ قائمة Tactics المرتبطة بها في الإصدار المستخدم.</p>
+ <div class="callout"><strong>ATT&CK ليست خط سير إلزامياً للحادث</strong>لا يلزم أن يظهر المهاجم كل Tactic أو أن يمر بها بالترتيب الموجود في المصفوفة. قد يقفز بين السلوكيات، أو يكرر تقنية، أو لا تظهر لك بعض المراحل بسبب نقص Telemetry. استخدم المصفوفة كخريطة معرفة لا كقالب زمني جاهز.</div>
+ <h3>كيف تقرأ صفحة Technique في الموقع الرسمي؟</h3>
+ <div class="table-wrap"><table><thead><tr><th>الحقل</th><th>ما الذي يعنيه؟</th><th>كيف تستفيد منه كمحلل؟</th></tr></thead><tbody>
+ <tr><td><b>ID / Name / Version</b></td><td>المعرّف والاسم وإصدار كائن التقنية.</td><td>تحقق أن الاسم والمعرّف ما زالا صالحين، وسجل الإصدار في التقرير عند الحاجة.</td></tr>
+ <tr><td><b>Tactics</b></td><td>الأهداف التي يمكن أن تخدمها التقنية.</td><td>لا تفترض عموداً واحداً؛ اقرأ الهدف المرتبط بالسلوك في الحالة.</td></tr>
+ <tr><td><b>Platforms</b></td><td>المنصات التي تنطبق عليها التقنية.</td><td>استبعد التقنيات التي لا تنطبق على الأصل محل التحقيق، أو افهم حدود الدليل.</td></tr>
+ <tr><td><b>Procedure Examples</b></td><td>أمثلة على كيفية ملاحظة مجموعات أو برمجيات وهي تنفذ التقنية.</td><td>تساعدك على فهم التطبيق الواقعي، لكنها ليست وصفة ثابتة ولا إثباتاً لهوية المهاجم.</td></tr>
+ <tr><td><b>Detection</b></td><td>ما تقترحه MITRE من أفكار كشف وبيانات ذات صلة.</td><td>حوّلها إلى متطلبات Telemetry ثم اختبرها في منتجك وبيئتك.</td></tr>
+ <tr><td><b>Mitigations</b></td><td>إجراءات تحد من فرص التنفيذ أو الأثر.</td><td>تفيد في التوصيات بعد التحقيق، بالتنسيق مع مالك النظام.</td></tr>
+ <tr><td><b>References</b></td><td>مصادر تدعم وصف السلوك والعلاقات.</td><td>ارجع للمصدر الأصلي عند التحليل أو كتابة تقرير حساس.</td></tr>
+ </tbody></table></div>
+ <div class="callout warn"><strong>انتبه إلى حالة العنصر</strong>قد تجد Technique أو Group أو Software في حالة Deprecated أو Revoked أو قد يكون لها عنصر بديل. لا تنسخ ID قديم من فيديو أو ملف Excel قديم قبل التأكد من صفحة العنصر وسجل التغييرات.</div>
+ <details class="details"><summary>هل ATT&CK هو نفسه Cyber Kill Chain؟</summary><div class="inside"><p>لا. Cyber Kill Chain نموذج مراحل عام لتقسيم عملية الهجوم إلى مراحل واسعة. ATT&CK قاعدة معرفة أكثر تفصيلاً لسلوكيات الخصم وتقنياته، وقد تظهر تقنية في أكثر من تكتيك، ولا يلزم أن يمر كل هجوم بكل الأعمدة بالترتيب نفسه. يمكن استخدام النموذجين معاً، لكن لا تخلط بينهما.</p></div></details>
+ <details class="details"><summary>هل كل Technique تعني Malware؟</summary><div class="inside"><p>لا. كثير من التقنيات تستعمل أدوات النظام والوظائف الإدارية المشروعة، مثل PowerShell أو RDP أو أدوات إدارة الحسابات. لذلك لا يكفي اسم الأداة وحده لإثبات الاختراق؛ السياق والسلوك وهوية المستخدم والوقت والجهاز والاتصالات هي التي ترفع أو تخفض مستوى الاشتباه.</p></div></details>
+ <details class="details"><summary>ما الفرق بين ATT&CK وD3FEND وENGAGE؟</summary><div class="inside"><p>ATT&CK تصف سلوك الخصم. <b>D3FEND</b> قاعدة معرفة مضادة تصف تقنيات الدفاع ومصطلحاتها وتربطها بفئات التخفيف، وتساعدك على الإجابة عن «ما البديل الدفاعي لهذا السلوك؟» بصياغة منظمة. أما <b>ENGAGE</b> فتخص تكتيكات التفاعل مع الخصم والإيقاع به (Adversary Engagement). المشاريع الثلاثة من MITRE وتتكامل ولا تحل محل بعضها.</p></div></details>
+</section>
+
+<section class="section reveal" id="matrix">
+ <div class="section-head"><h2><span class="num">04</span>Enterprise Matrix — التكتيكات الـ15 وتقنيات تهمك</h2><span class="tag">اعرف معناها لا تحفظها كقصيدة</span></div>
+ <p>هذا هو المجال الأكثر ارتباطاً ببيئات الشركات وWindows وLinux والشبكات والسحابة. القائمة التالية تلخص أسماء التكتيكات الظاهرة في Enterprise Matrix الحديثة. لاحظ أن الترتيب بصري للتنظيم ولا يعني أن كل هجوم يسير خطياً من اليمين إلى اليسار. <b>أهم تغيير حديث:</b> في إصدار v19 (أبريل 2026) انقسم تكتيك <b>Defense Evasion</b> القديم إلى تكتيكين: <b>Stealth</b> (TA0005 — إخفاء النشاط) و<b>Defense Impairment</b> (TA0112 — إضعاف أدوات الدفاع نفسها).</p>
+ <div class="tactic-grid">
+  <div class="tactic"><small>TA0043</small><b>Reconnaissance</b><span>جمع معلومات عن الهدف قبل الدخول.</span></div>
+  <div class="tactic"><small>TA0042</small><b>Resource Development</b><span>تجهيز البنية والموارد اللازمة للعملية.</span></div>
+  <div class="tactic"><small>TA0001</small><b>Initial Access</b><span>الحصول على موطئ قدم أو دخول أولي.</span></div>
+  <div class="tactic"><small>TA0002</small><b>Execution</b><span>تشغيل أو تنفيذ أوامر أو شيفرات.</span></div>
+  <div class="tactic"><small>TA0003</small><b>Persistence</b><span>الحفاظ على الوصول بعد إعادة التشغيل أو الخروج.</span></div>
+  <div class="tactic"><small>TA0004</small><b>Privilege Escalation</b><span>الحصول على صلاحيات أعلى.</span></div>
+  <div class="tactic"><small>TA0005</small><b>Stealth</b><span>إخفاء النشاط وتقليل فرص اكتشافه دون تعطيل الدفاعات.</span></div>
+  <div class="tactic"><small>TA0112</small><b>Defense Impairment</b><span>إضعاف أو تعطيل وسائل الحماية والرصد نفسها (جديد في v19).</span></div>
+  <div class="tactic"><small>TA0006</small><b>Credential Access</b><span>سرقة أو الحصول على بيانات الاعتماد.</span></div>
+  <div class="tactic"><small>TA0007</small><b>Discovery</b><span>استكشاف الأنظمة والحسابات والشبكة.</span></div>
+  <div class="tactic"><small>TA0008</small><b>Lateral Movement</b><span>الانتقال من جهاز أو حساب إلى آخر.</span></div>
+  <div class="tactic"><small>TA0009</small><b>Collection</b><span>جمع الملفات أو المعلومات المستهدفة.</span></div>
+  <div class="tactic"><small>TA0011</small><b>Command and Control</b><span>قناة اتصال وتحكم بين الخصم والبيئة المخترقة.</span></div>
+  <div class="tactic"><small>TA0010</small><b>Exfiltration</b><span>إخراج البيانات من البيئة.</span></div>
+  <div class="tactic"><small>TA0040</small><b>Impact</b><span>التأثير على التوافر أو السلامة أو الأعمال.</span></div>
+ </div>
+ <div class="callout warn"><strong>ملاحظة حول المواد القديمة</strong>قد تجد دورات أو صور Matrix أقدم تستخدم أسماء وتقسيمات مثل <b>Defense Evasion</b> ولا تعرض <b>Stealth</b> و<b>Defense Impairment</b> بهذه الصورة. هذا لا يعني أن الدورة كلها خطأ؛ غالباً تشرح إصداراً أقدم (قبل v19). عند تسجيل المعرّف أو اسم التكتيك راجع صفحة MITRE الحالية وسجل الإصدار.</div>
+ <h3>تقنيات يكثر أن يصادفها محلل SOC — قابلة للفلترة والبحث</h3>
+ <div class="filter-chips" id="techFilters" role="group" aria-label="فلترة التقنيات حسب التكتيك">
+  <span class="chip active" data-f="all">الكل (53)</span>
+  <span class="chip" data-f="exec">التنفيذ</span>
+  <span class="chip" data-f="initial">الوصول الأولي</span>
+  <span class="chip" data-f="recon">الاستطلاع والتمكين</span>
+  <span class="chip" data-f="cred">بيانات الاعتماد</span>
+  <span class="chip" data-f="persist">الاستمرارية والترقية</span>
+  <span class="chip" data-f="stealth">التخفي وإضعاف الدفاعات</span>
+  <span class="chip" data-f="discovery">الاستكشاف</span>
+  <span class="chip" data-f="lateral">الحركة الجانبية</span>
+  <span class="chip" data-f="collection">الجمع</span>
+  <span class="chip" data-f="c2">C2 والإخراج</span>
+  <span class="chip" data-f="impact">التأثير</span>
+  <span class="chip" data-f="ai">🤖 الذكاء الاصطناعي v20</span>
+ </div>
+ <div class="search-box"><input id="techSearch" type="search" placeholder="ابحث بالاسم أو المعرّف أو الكلمة العربية…" aria-label="البحث في التقنيات"><span class="tag" id="techCount">53 تقنية</span></div>
+ <div class="tech-list" id="techList">
+  <article class="tech-card" data-tactic="exec" data-search="T1059 command scripting interpreter powershell execution أوامر سكربت"><span class="id">T1059</span><h4>Command and Scripting Interpreter</h4><p>تنفيذ أوامر وسكربتات عبر PowerShell أو CMD أو Unix Shell وغيرها.</p><a href="https://attack.mitre.org/techniques/T1059/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="exec" data-search="T1059.001 powershell powershell execution"><span class="id">T1059.001</span><h4>PowerShell</h4><p>استخدام PowerShell لتنفيذ أوامر أو سكربتات؛ افحص السلسلة والسياق وليس اسم العملية وحده.</p><a href="https://attack.mitre.org/techniques/T1059/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="exec" data-search="T1110 brute force password spraying credential access"><span class="id">T1110</span><h4>Brute Force</h4><p>محاولات متكررة لتخمين أو تجربة بيانات اعتماد؛ يتضمن Password Spraying وCredential Stuffing.</p><a href="https://attack.mitre.org/techniques/T1110/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1110.003 password spraying رش كلمات المرور"><span class="id">T1110.003</span><h4>Password Spraying</h4><p>تجربة كلمة مرور أو عدد قليل من الكلمات على حسابات متعددة لتقليل احتمال قفل حساب واحد.</p><a href="https://attack.mitre.org/techniques/T1110/003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="initial" data-search="T1078 valid accounts حسابات صحيحة domain local cloud"><span class="id">T1078</span><h4>Valid Accounts</h4><p>إساءة استخدام حساب حقيقي مسروق أو مسيطر عليه؛ قد يظهر في أكثر من تكتيك.</p><a href="https://attack.mitre.org/techniques/T1078/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="lateral" data-search="T1021 remote services RDP SMB SSH lateral movement"><span class="id">T1021</span><h4>Remote Services</h4><p>استخدام خدمات الوصول البعيد مثل RDP وSMB وSSH للانتقال أو تنفيذ نشاط على جهاز آخر.</p><a href="https://attack.mitre.org/techniques/T1021/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="lateral" data-search="T1021.001 RDP remote desktop protocol"><span class="id">T1021.001</span><h4>Remote Desktop Protocol</h4><p>استخدام RDP من حساب إلى جهاز آخر؛ شرعي أحياناً ومشبوه عند اختلاف المصدر أو المستخدم أو التوقيت.</p><a href="https://attack.mitre.org/techniques/T1021/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1003 OS Credential Dumping lsass hashes credential dumping"><span class="id">T1003</span><h4>OS Credential Dumping</h4><p>محاولات الحصول على بيانات اعتماد من النظام أو الذاكرة أو قواعد بيانات كلمات المرور.</p><a href="https://attack.mitre.org/techniques/T1003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="initial" data-search="T1566 phishing initial access spearphishing تصيد"><span class="id">T1566</span><h4>Phishing</h4><p>استخدام رسائل أو محتوى تصيّدي لإقناع المستخدم بفتح مرفق أو رابط أو تنفيذ إجراء.</p><a href="https://attack.mitre.org/techniques/T1566/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1053.005 scheduled task persistence execution مهام مجدولة"><span class="id">T1053.005</span><h4>Scheduled Task</h4><p>استغلال المهام المجدولة لتشغيل نشاط في وقت أو شرط محدد؛ قد يكون استخداماً إدارياً طبيعياً.</p><a href="https://attack.mitre.org/techniques/T1053/005/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="exec" data-search="T1059.003 windows command shell cmd.exe command prompt"><span class="id">T1059.003</span><h4>Windows Command Shell</h4><p>استخدام موجه أوامر Windows. افحص العملية الأم وسطر الأوامر والهوية والنتائج؛ وجود cmd.exe وحده طبيعي في الإدارة.</p><a href="https://attack.mitre.org/techniques/T1059/003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="exec" data-search="T1059.004 unix shell bash sh Linux"><span class="id">T1059.004</span><h4>Unix Shell</h4><p>تنفيذ أوامر عبر Shell في Linux/macOS. اربط سجلات المصادقة والعملية والملفات والاتصالات.</p><a href="https://attack.mitre.org/techniques/T1059/004/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="exec" data-search="T1047 WMI Windows Management Instrumentation discovery execution"><span class="id">T1047</span><h4>Windows Management Instrumentation (WMI)</h4><p>استخدام WMI لتنفيذ أوامر أو إدارة أنظمة عن بعد أو محلياً؛ راجع المضيف المصدر والوجهة والعملية والسياق.</p><a href="https://attack.mitre.org/techniques/T1047/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1547.001 registry run keys startup folder persistence"><span class="id">T1547.001</span><h4>Registry Run Keys / Startup Folder</h4><p>إضافة آلية تشغيل تلقائي عند تسجيل الدخول. راجع قيمة Registry والملف المشار إليه والناشر والسياق.</p><a href="https://attack.mitre.org/techniques/T1547/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1543.003 windows service persistence service creation خدمة ويندوز"><span class="id">T1543.003</span><h4>Windows Service</h4><p>إنشاء أو تعديل خدمة Windows للحفاظ على التشغيل أو تنفيذ نشاط. راجع Service Name وImagePath والحساب والمنشئ.</p><a href="https://attack.mitre.org/techniques/T1543/003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1003.001 LSASS Memory credential dumping"><span class="id">T1003.001</span><h4>LSASS Memory</h4><p>محاولة الوصول إلى مواد اعتماد في ذاكرة LSASS. اعتمد على Telemetry الوصول إلى العملية والسياق وEDR؛ لا تعتبر اسم أداة وحده إثباتاً.</p><a href="https://attack.mitre.org/techniques/T1003/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1555.003 credentials from web browsers password browser متصفح"><span class="id">T1555.003</span><h4>Credentials from Web Browsers</h4><p>محاولة الوصول إلى بيانات اعتماد محفوظة في المتصفحات. اربط وصول الملفات/العمليات بسياق المستخدم والأجهزة.</p><a href="https://attack.mitre.org/techniques/T1555/003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="lateral" data-search="T1021.002 SMB Windows Admin Shares lateral movement مشاركات"><span class="id">T1021.002</span><h4>SMB / Windows Admin Shares</h4><p>استخدام SMB أو المشاركات الإدارية للوصول إلى جهاز آخر. افحص المصدر والوجهة والحساب والمشاركة والأوامر المرتبطة.</p><a href="https://attack.mitre.org/techniques/T1021/002/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="c2" data-search="T1105 ingress tool transfer download tools files أدوات"><span class="id">T1105</span><h4>Ingress Tool Transfer</h4><p>نقل أدوات أو ملفات إلى البيئة المخترقة. اربط التنزيلات بالعملية والوجهة والملف الذي نُفذ لاحقاً.</p><a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="c2" data-search="T1071.001 web protocols command and control HTTP HTTPS"><span class="id">T1071.001</span><h4>Web Protocols</h4><p>استخدام بروتوكولات الويب للاتصال والتحكم. راجع DNS وProxy وTLS والوجهة ونمط الاتصالات، لا المنفذ وحده.</p><a href="https://attack.mitre.org/techniques/T1071/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="c2" data-search="T1071.004 DNS command and control"><span class="id">T1071.004</span><h4>DNS</h4><p>استخدام DNS كقناة اتصال. افحص تكرار الاستعلامات وأطوال الأسماء والأنماط وحجم الاستجابات والسياق.</p><a href="https://attack.mitre.org/techniques/T1071/004/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1685 disable or modify tools defense impairment defensive tools logging edr تعطيل أدوات"><span class="id">T1685</span><h4>Disable or Modify Tools</h4><p>محاولة تعطيل أو إضعاف أو العبث بأدوات الحماية أو مسارات التسجيل والرصد، مثل EDR أو IDS أو Logging Agents. اقرأ التفرعات الحالية ولا تكتفِ باسم التقنية.</p><a href="https://attack.mitre.org/techniques/T1685/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1685.001 disable modify windows event log تعطيل سجل ويندوز"><span class="id">T1685.001</span><h4>Disable or Modify Windows Event Log</h4><p>تعطيل أو تغيير Windows Event Log أو إعدادات التدقيق بما يقلل بيانات التحقيق. راجع حالة الخدمة والسياسات وتغييرات Registry والفجوات الزمنية في السجلات.</p><a href="https://attack.mitre.org/techniques/T1685/001/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1685.004 linux audit system log auditd disable modify"><span class="id">T1685.004</span><h4>Disable or Modify Linux Audit System Log</h4><p>إضعاف أو تعطيل تسجيل Linux Audit. افحص حالة auditd وقواعد audit والتغييرات الإدارية وسلامة خط تجميع السجلات.</p><a href="https://attack.mitre.org/techniques/T1685/004/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1685.005 clear windows event logs مسح سجلات ويندوز"><span class="id">T1685.005</span><h4>Clear Windows Event Logs</h4><p>مسح سجلات أحداث Windows لإزالة آثار أو تقليل الأدلة. اربط حدث المسح بمن نفذه وتوقيته والأنشطة السابقة واللاحقة، ولا تفترض الخبث من حدث منفرد.</p><a href="https://attack.mitre.org/techniques/T1685/005/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1686 disable modify system firewall firewall جدار حماية"><span class="id">T1686</span><h4>Disable or Modify System Firewall</h4><p>تعطيل أو تعديل جدار الحماية على مستوى النظام أو الشبكة أو السحابة. افحص التغييرات في السياسات والقواعد والخدمات وما نتج عنها من تعرض شبكي.</p><a href="https://attack.mitre.org/techniques/T1686/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="stealth" data-search="T1686.003 windows host firewall firewall rules"><span class="id">T1686.003</span><h4>Windows Host Firewall</h4><p>تغيير أو تعطيل Windows Host Firewall أو قواعده. قارن التغيير بالخط الأساسي وطلبات التغيير المعتمدة، ثم راجع الاتصالات التي أصبحت ممكنة بعده.</p><a href="https://attack.mitre.org/techniques/T1686/003/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="recon" data-search="T1595 active scanning reconnaissance network discovery مسح"><span class="id">T1595</span><h4>Active Scanning</h4><p>فحص نشط للبنية أو الخدمات بغرض الاستطلاع قبل الدخول. اربط تنبيهات IDS/Firewall وNetFlow ومصادر المسح المصرح بها وحدد هل المصدر داخلي أم خارجي.</p><a href="https://attack.mitre.org/techniques/T1595/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="recon" data-search="T1583 acquire infrastructure resource development domains servers cloud بنية"><span class="id">T1583</span><h4>Acquire Infrastructure</h4><p>الحصول على بنية مثل Domains أو VPS أو خدمات سحابية لدعم العملية. يفيد أكثر في Threat Intelligence وربط البنية التحتية، وليس حفظه أولوية لـ SOC L1.</p><a href="https://attack.mitre.org/techniques/T1583/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="initial" data-search="T1190 exploit public facing application initial access web server vulnerability استغلال"><span class="id">T1190</span><h4>Exploit Public-Facing Application</h4><p>استغلال ضعف في تطبيق أو خدمة مكشوفة للإنترنت للحصول على دخول أولي. راجع Web Server/WAF/IDS والسجلات وتغييرات التطبيق، واربطه بـCVE فقط عند ثبوت الاستغلال المحدد.</p><a href="https://attack.mitre.org/techniques/T1190/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="initial" data-search="T1133 external remote services vpn citrix initial access vpn"><span class="id">T1133</span><h4>External Remote Services</h4><p>استخدام خدمات وصول بعيدة مكشوفة مثل VPN أو بوابات الوصول. راجع مصدر الدخول والمصادقة وMFA والجهاز والموقع وسياق الحساب.</p><a href="https://attack.mitre.org/techniques/T1133/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1055 process injection stealth privilege escalation حقن"><span class="id">T1055</span><h4>Process Injection</h4><p>تنفيذ كود داخل عملية أخرى لإخفاء التنفيذ أو الوصول إلى مواردها. ادرس Process Access وEDR Telemetry وسلوك الذاكرة؛ لا تستنتج الحقن من اسم عملية فقط.</p><a href="https://attack.mitre.org/techniques/T1055/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1068 exploitation for privilege escalation privilege escalation vulnerability ترقية"><span class="id">T1068</span><h4>Exploitation for Privilege Escalation</h4><p>استغلال ثغرة لرفع الصلاحيات من مستخدم عادي إلى مستوى أعلى مثل SYSTEM أو root. راجع إصدار النظام والبرمجيات وسلوك العملية والأدلة الفنية.</p><a href="https://attack.mitre.org/techniques/T1068/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="persist" data-search="T1548.002 bypass user account control UAC privilege escalation"><span class="id">T1548.002</span><h4>Bypass User Account Control</h4><p>تجاوز آليات UAC للحصول على تنفيذ بصلاحيات أعلى في Windows. راجع سلسلة العمليات وسياق Integrity Level وسلوك الملفات وعمليات النظام.</p><a href="https://attack.mitre.org/techniques/T1548/002/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="discovery" data-search="T1087 account discovery domain cloud account enumeration استكشاف حسابات"><span class="id">T1087</span><h4>Account Discovery</h4><p>استكشاف الحسابات المحلية أو حسابات Domain أو البريد أو السحابة. افحص أوامر الاستعلام وLDAP/Entra Audit والهوية التي نفذت النشاط.</p><a href="https://attack.mitre.org/techniques/T1087/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="discovery" data-search="T1018 remote system discovery hosts ip network discovery أجهزة"><span class="id">T1018</span><h4>Remote System Discovery</h4><p>جمع قائمة بالأجهزة أو عناوين IP أو أسماء المضيفين في الشبكة. راجع DNS وFirewall وEDR وأوامر الشبكة، مع تمييز المسح الإداري الطبيعي.</p><a href="https://attack.mitre.org/techniques/T1018/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="discovery" data-search="T1046 network service discovery port scanning منافذ"><span class="id">T1046</span><h4>Network Service Discovery</h4><p>استكشاف الخدمات والمنافذ التي تعمل على الأنظمة. اربط أنماط الاتصالات والوجهات والمنافذ مع خط الأساس وتغييرات الشبكة.</p><a href="https://attack.mitre.org/techniques/T1046/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="discovery" data-search="T1057 process discovery tasklist get-process ps عمليات"><span class="id">T1057</span><h4>Process Discovery</h4><p>استعراض العمليات الجارية لفهم البرامج والنشاط على الجهاز. راجع مصدر الأمر والعملية الأم وهوية المستخدم وما تلاه من سلوك.</p><a href="https://attack.mitre.org/techniques/T1057/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="collection" data-search="T1005 data from local system file collection ملفات"><span class="id">T1005</span><h4>Data from Local System</h4><p>البحث عن ملفات أو إعدادات أو بيانات محلية ذات قيمة قبل جمعها أو إخراجها. اربط الوصول إلى الملفات بهوية المستخدم والعملية والمجلدات الحساسة.</p><a href="https://attack.mitre.org/techniques/T1005/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="collection" data-search="T1114 email collection mailbox forwarding rule بريد"><span class="id">T1114</span><h4>Email Collection</h4><p>جمع رسائل البريد أو الوصول إلى صناديق البريد. راجع نشاط تسجيل الدخول وMailbox Audit وقواعد إعادة التوجيه وصلاحيات التطبيقات.</p><a href="https://attack.mitre.org/techniques/T1114/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="c2" data-search="T1041 exfiltration over command and control channel إخراج"><span class="id">T1041</span><h4>Exfiltration Over C2 Channel</h4><p>إخراج البيانات عبر قناة الاتصال والتحكم نفسها. قارن حجم ونمط الاتصالات الصادرة والوجهة ونشاط التجميع السابق.</p><a href="https://attack.mitre.org/techniques/T1041/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="c2" data-search="T1567.002 exfiltration to cloud storage تخزين سحابي"><span class="id">T1567.002</span><h4>Exfiltration to Cloud Storage</h4><p>نقل بيانات إلى خدمة تخزين سحابية. راجع Cloud/SaaS Audit وProxy وIdentity Logs وحجم الرفع وهوية التطبيق والحساب.</p><a href="https://attack.mitre.org/techniques/T1567/002/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="impact" data-search="T1490 inhibit system recovery shadow copies backup impact نسخ احتياطي"><span class="id">T1490</span><h4>Inhibit System Recovery</h4><p>إضعاف إمكانات استعادة النظام أو النسخ الاحتياطية قبل التأثير. راجع تغييرات خدمات النسخ الاحتياطي ولقطات النظام وسياسات الحماية.</p><a href="https://attack.mitre.org/techniques/T1490/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1550 use alternate authentication material pass the hash ticket"><span class="id">T1550</span><h4>Use Alternate Authentication Material</h4><p>استخدام مادة مصادقة بديلة عن كلمة المرور التقليدية، بحسب التقنية الفرعية. مهم لفهم إساءة استخدام الجلسات والرموز ومواد الاعتماد.</p><a href="https://attack.mitre.org/techniques/T1550/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="impact" data-search="T1486 data encrypted for impact ransomware impact فدية تشفير"><span class="id">T1486</span><h4>Data Encrypted for Impact</h4><p>تشفير البيانات للتأثير على توافرها. ابحث عن ارتفاع عمليات تعديل الملفات والامتدادات والملفات المتأثرة وسلوك النسخ الاحتياطي.</p><a href="https://attack.mitre.org/techniques/T1486/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <!-- تقنيات الذكاء الاصطناعي والجديدة في v20 (13 أكتوبر 2026) -->
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1699 direct prompt injection AI LLM حقن مباشر ذكاء اصطناعي"><span class="id">T1699</span><h4>Direct Prompt Injection 🆕</h4><p>إدخال أوامر مباشرة في مدخلات نظام ذكاء اصطناعي (مثل مساعد يعتمد على LLM) لتجاوز تعليماته الأمنية أو تجعله ينفذ إجراءات غير مقصودة. راقب سجلات استخدام أدوات AI الداخلية وطلباتها.</p><a href="https://attack.mitre.org/techniques/T1699/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1698 indirect prompt injection AI LLM content poisoning حقن غير مباشر"><span class="id">T1698</span><h4>Indirect Prompt Injection 🆕</h4><p>زرع تعليمات خبيثة في محتوى يقرؤه نظام AI لاحقاً (صفحة ويب، مستند، بريد) فتُنفذ كتعليمات عند معالجة المحتوى. خطورتها عالية على وكلاء AI المتصلين بأدوات وبيانات.</p><a href="https://attack.mitre.org/techniques/T1698/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1700 AI-enabled exfiltration LLM data leak إخراج بيانات ذكاء اصطناعي"><span class="id">T1700</span><h4>AI-Enabled Exfiltration 🆕</h4><p>استخدام أدوات أو خدمات ذكاء اصطناعي كقناة لاستخراج البيانات (لصق بيانات حساسة في خدمة AI خارجية أو عبر وكلاء AI مفوضين). راقب وجهات AI غير المعتمدة في Proxy وCloud Audit.</p><a href="https://attack.mitre.org/techniques/T1700/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1608.007 AI result poisoning stage capabilities تسميم نتائج"><span class="id">T1608.007</span><h4>AI Result Poisoning 🆕</h4><p>تجهيز محتوى مضلل يظهر في نتائج مساعدي البحث والذكاء الاصطناعي لإيقاع الضحايا في مواقع تصيّد أو معلومات مغلوطة (ضمن Stage Capabilities).</p><a href="https://attack.mitre.org/techniques/T1608/007/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1696 anti-automation evasion captcha bot تجاوز الكابتشا"><span class="id">T1696</span><h4>Anti-Automation Evasion 🆕</h4><p>تجاوز آليات مكافحة الأتمتة (CAPTCHA وبصمة المتصفح) لأتمتة الاستطلاع وهجمات الحشو على نطاق واسع، وتتضمن Automate/Avoid CAPTCHA.</p><a href="https://attack.mitre.org/techniques/T1696/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1685.007 impair autonomous defenses defense impairment AI إضعاف دفاعات ذاتية"><span class="id">T1685.007</span><h4>Impair Autonomous Defenses 🆕</h4><p>إضعاف أو خداع أنظمة الدفاع الذاتية (SOAR والاستجابة الآلية ووكلاء الأمن المعتمدين على AI) — تفرع جديد من T1685 يجعل «إضعاف الدفاعات» أوسع من الأدوات التقليدية.</p><a href="https://attack.mitre.org/techniques/T1685/007/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card ai-tech" data-tactic="ai" data-search="T1588.007 obtain capabilities artificial intelligence LLM أدوات ai"><span class="id">T1588.007</span><h4>Obtain Capabilities: Artificial Intelligence 🆕</h4><p>حصول الخصم على أدوات AI توليدية لخدمة العملية الهجومية (توليد تصيّد، أتمتة، تحسين كود). مهم عند تقييم نضج التهديد وتحليل حملات استخدام AI.</p><a href="https://attack.mitre.org/techniques/T1588/007/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+  <article class="tech-card" data-tactic="cred" data-search="T1697 steal application specific passwords كلمات مرور تطبيقات"><span class="id">T1697</span><h4>Steal Application Specific Passwords 🆕</h4><p>سرقة كلمات مرور خاصة بالتطبيقات (App Passwords) التي تتجاوز MFA أحياناً — إضافة v20 مهمة عند تحليل بيئات لديها مصادقة موروثة.</p><a href="https://attack.mitre.org/techniques/T1697/" target="_blank" rel="noopener noreferrer">صفحة MITRE الرسمية ↗</a></article>
+ </div>
+ <div class="callout warn"><strong>تنبيه على المعرّفات القديمة — مهم جداً</strong>قد تستخدم دورات وكتب أقدم المعرّف <code>T1562.001</code> عند شرح تعطيل أو تعديل أدوات الحماية. لا تنقل هذا المعرّف آلياً إلى توثيق حالي: بعد إعادة هيكلة v19/v20 توجد حالياً تقنية <code>T1685</code> وتفرعات مخصصة لسلوكيات تعطيل الأدوات والسجلات (منها <code>T1685.007</code> لإضعاف الدفاعات الذاتية)، كما توجد <code>T1686</code> لتعديل جدار الحماية. راجع صفحة العنصر وسجل الإصدار قبل تثبيت أي Mapping، ولا تفترض أن إعادة الهيكلة تعني تطابقاً واحداً لواحد بين كل معرف قديم وجديد.</div>
+ <p class="muted" style="font-size:12px">هذه أمثلة تأسيسية موسعة وليست قائمة كاملة أو ترتيباً حسب الأهمية في كل مؤسسة. التقنيات المعلّمة بـ🆕 هي إضافات v20 (أكتوبر 2026) المتعلقة بالذكاء الاصطناعي ومكافحة الأتمتة. ابدأ بالتقنيات التي تتوافق مع منصات بيئتك؛ وراجع صفحة MITRE الحالية لأن التفاصيل والعلاقات قد تتغير.</p>
+</section>
+
+<section class="section reveal" id="workflow">
+ <div class="section-head"><h2><span class="num">05</span>كيف تستخدم MITRE ATT&CK داخل SOC خطوة بخطوة؟</h2><span class="tag">Workflow عملي لـ L1 / L2</span></div>
+ <p>في التحقيق الحقيقي ابدأ بالـAlert والـEvidence وليس باختيار Technique ID. اعتبر ATT&CK طريقة لتنظيم الفرضية بعد أن تفهم السلوك المرصود.</p>
+ <div class="flow">
+  <div class="step"><b>1 — Alert</b>استقبل التنبيه وافهم ما الذي رُصد.</div><div class="arrow">←</div>
+  <div class="step"><b>2 — Validate</b>تحقق من الجهاز والمستخدم والوقت والمصدر.</div><div class="arrow">←</div>
+  <div class="step"><b>3 — Evidence</b>اجمع سجلات العملية والمصادقة والشبكة.</div><div class="arrow">←</div>
+  <div class="step"><b>4 — Map</b>اربط السلوك بأقرب Technique مدعومة بالدليل.</div><div class="arrow">←</div>
+  <div class="step"><b>5 — Scope</b>ابحث عن أنشطة مرتبطة على أجهزة وحسابات أخرى.</div><div class="arrow">←</div>
+  <div class="step"><b>6 — Respond</b>وثّق، صعّد، أو اتبع إجراء الاستجابة المعتمد.</div>
+ </div>
+ <h3>تفصيل مسؤولية SOC L1</h3>
+ <div class="table-wrap"><table><thead><tr><th>الخطوة</th><th>ما الذي تفعله؟</th><th>السؤال الذي يجب أن تجيب عنه</th></tr></thead><tbody>
+ <tr><td>فهم التنبيه</td><td>اقرأ اسم القاعدة، مصدرها، شدة التنبيه، والحقول الأساسية.</td><td>ما السلوك الذي اكتشفته الأداة بالضبط؟</td></tr>
+ <tr><td>التحقق من السياق</td><td>اسم المستخدم، الجهاز، IP، وقت الحدث، نوع الحساب، الأصل المتأثر.</td><td>هل هذا نشاط متوقع لهذا المستخدم والجهاز؟</td></tr>
+ <tr><td>التحقق من الدليل</td><td>راجع Process Tree وCommand Line وسجلات Windows/EDR/DNS/Firewall حسب الحالة.</td><td>ما الذي حدث فعلياً؟ وما الذي ما زال مجرد فرضية؟</td></tr>
+ <tr><td>التصنيف بـ ATT&CK</td><td>اختر Technique/Sub-technique الأقرب، وسجّل سبب الاختيار.</td><td>ما السلوك المهاجم الذي يتوافق مع الدليل؟</td></tr>
+ <tr><td>البحث عن الترابط</td><td>فتّش عن أحداث قبل التنبيه وبعده، وعلى أجهزة أو حسابات أخرى.</td><td>هل هو حدث منفرد أم جزء من نشاط أوسع؟</td></tr>
+ <tr><td>التصعيد والاستجابة</td><td>اتبع Runbook المؤسسة، واحفظ الأدلة، وصعّد عند تجاوز الصلاحية.</td><td>ما الإجراء الآمن المطلوب الآن؟</td></tr>
+ </tbody></table></div>
+ <div class="callout danger"><strong>قاعدة مهمة للمبتدئ</strong>لا تعزل جهازاً، ولا توقف حساباً، ولا تحذف ملفاً اعتماداً على ATT&CK وحده. إجراءات الاحتواء تتم وفق صلاحياتك وإجراءات المؤسسة وبعد التحقق؛ ATT&CK لا يقرر وحده أن النشاط خبيث.</div>
+ <h3>قوة ربط السلوك بـ ATT&CK: لا تجعل كل Mapping حقيقة مؤكدة</h3>
+ <div class="table-wrap"><table><thead><tr><th>درجة الربط العملية</th><th>متى تستخدمها؟</th><th>مثال</th></tr></thead><tbody>
+ <tr><td><b>مرشح / مبدئي</b></td><td>اسم التنبيه أو مؤشر واحد يوحي بتقنية، لكن الأدلة التفصيلية لم تُراجع.</td><td>Alert مكتوب عليه PowerShell Suspicious دون Command Line أو Process Tree.</td></tr>
+ <tr><td><b>مدعوم بالأدلة</b></td><td>السلوك والبيانات المتاحة يتفقان مع وصف التقنية والمنصة، وما زالت هناك بدائل تحتاج فحصاً.</td><td>PowerShell مع Parent Process غير معتاد وCommand Line مثير للاهتمام.</td></tr>
+ <tr><td><b>مدعوم بأدلة مترابطة / ثقة عالية</b></td><td>مصادر متعددة تؤيد السلوك، والسياق والبدائل الشرعية فُحصت، والتوقيت والعلاقات متسقة.</td><td>سلسلة عملية + تسجيل Script Block + اتصال غير معتاد + نشاط لاحق مرتبط.</td></tr>
+ </tbody></table></div>
+ <p>هذه تسميات إرشادية للتوثيق وليست مقياس ثقة رسمي من MITRE. افصل دائماً بين <b>Severity</b> للتنبيه، و<b>Confidence</b> في الاستنتاج، و<b>ATT&CK Mapping</b> الذي يصف السلوك.</p>
+ <h3>أخطاء شائعة يجب تجنبها</h3>
+ <div class="grid2">
+  <div class="card"><h3>Mapping لمجرد اسم الأداة</h3><p>وجود PowerShell أو PsExec أو RDP لا يثبت أن الاستخدام خبيث. اسأل من؟ متى؟ من أين؟ ما الأمر؟ وما النتيجة؟</p></div>
+  <div class="card"><h3>اختيار ID من المنتج دون تحقق</h3><p>قد تكون قاعدة الشركة ربطت التنبيه بتقنية واسعة أو قديمة. اقرأ وصف القاعدة وبياناتها وتأكد من السلوك.</p></div>
+  <div class="card"><h3>اعتبار غياب السجل دليلاً على عدم وقوع النشاط</h3><p>قد يكون Audit غير مفعّل، أو Sensor غير موجود، أو السجل لم يُجمع، أو التغطية محدودة. اكتب فجوة الرؤية صراحة.</p></div>
+  <div class="card"><h3>الإفراط في ربط تقنيات كثيرة</h3><p>لا تصف كل Technique محتملة في التسلسل كأنها حدثت. اربط فقط ما تدعمه الأدلة، واجعل الباقي فرضيات للتحقق.</p></div>
+ </div>
+ <h3>ماذا تبحث عنه عند فتح صفحة Technique في MITRE؟</h3>
+ <div class="checklist">
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-desc"><span><b>Description:</b> هل الوصف يطابق السلوك الذي رأيته؟ لا تعتمد على تشابه الاسم.</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-platform"><span><b>Platforms:</b> هل التقنية تنطبق على Windows أو Linux أو السحابة المستخدمة عندك؟</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-sub"><span><b>Sub-techniques:</b> هل يوجد تفصيل أدق يطابق السلوك؟</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-detect"><span><b>Detection:</b> ما السجلات أو Data Components أو Detection Strategies ذات الصلة؟</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-mitigate"><span><b>Mitigations:</b> ما الضوابط التي تقلل احتمالية السلوك أو أثره؟</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="tech-ref"><span><b>References / Version:</b> ما المصادر وتاريخ التحديث؟ وهل التصنيف في الإصدار الحالي؟</span></label>
+ </div>
+</section>
+
+<section class="section reveal" id="case">
+ <div class="section-head"><h2><span class="num">06</span>حالة عملية: من تنبيه واحد إلى قصة هجوم مترابطة</h2><span class="tag">سيناريو تعليمي</span></div>
+ <p>افترض أن EDR أطلق تنبيهاً على جهاز موظف: عملية PowerShell غير معتادة بدأت من تطبيق مكتبي، ثم ظهرت مؤشرات على إنشاء مهمة مجدولة، وبعدها تسجيل دخول بعيد إلى خادم. هذه سلسلة افتراضية للتدريب وليست دليلاً على أن كل هذه الأنشطة وقعت في هجوم حقيقي.</p>
+ <div class="table-wrap"><table><thead><tr><th>ما لاحظناه</th><th>مرشح ATT&CK</th><th>ما الذي يجب مراجعته؟</th><th>سؤال المحلل</th></tr></thead><tbody>
+ <tr><td>رسالة تصيّد أو مرفق مشبوه</td><td><code>T1566</code> Phishing</td><td>بوابة البريد، عنوان المرسل، URL، نتيجة sandbox، بلاغ المستخدم.</td><td>هل وصل المحتوى للمستخدم؟ وهل فتحه أو تفاعل معه؟</td></tr>
+ <tr><td>PowerShell بدأ من تطبيق غير معتاد</td><td><code>T1059.001</code> PowerShell</td><td>Process tree، Command Line، سجلات إنشاء العملية، PowerShell Script Block عند تفعيل التسجيل، EDR telemetry.</td><td>من شغّل العملية؟ ما العملية الأب؟ ما الأمر؟ وهل يتوافق مع عمل المستخدم؟</td></tr>
+ <tr><td>مهمة مجدولة أُنشئت أو عُدلت</td><td><code>T1053.005</code> Scheduled Task</td><td>Task Scheduler Operational (4698/4699/4700)، إنشاء/تعديل المهمة، اسمها ومسار الملف ووقت التشغيل وهوية المنشئ.</td><td>هل المهمة معتمدة؟ هل تعمل من مسار غريب أو تحت حساب غير متوقع؟</td></tr>
+ <tr><td>محاولة الوصول إلى بيانات اعتماد النظام</td><td><code>T1003</code> OS Credential Dumping</td><td>تنبيهات EDR على الوصول الحساس للذاكرة، عمليات غير معتادة، أحداث المصادقة اللاحقة، أدلة حماية LSASS.</td><td>هل لدينا دليل سلوكي فعلي أم مجرد أداة/اسم ملف؟</td></tr>
+ <tr><td>تسجيل دخول بعيد إلى جهاز آخر</td><td><code>T1021.001</code> RDP (إذا كان RDP هو البروتوكول)</td><td>سجلات تسجيل الدخول، المصدر والوجهة، الحساب، نوع Logon، توقيت النشاط، سجل VPN/NAC إن توفر.</td><td>هل هذا المستخدم معتاد على الوصول لهذا الخادم ومن هذا الجهاز؟</td></tr>
+ </tbody></table></div>
+ <h3>كيف يكتب المحلل استنتاجه؟</h3>
+ <p>لا تكتب: «تم اختراق الجهاز لأن MITRE أظهر T1059.001». اكتب مثلاً:</p>
+ <div class="callout"><b>استنتاج مهني:</b> «تم رصد PowerShell على محطة المستخدم مع Parent Process غير معتاد وسطر أوامر يستدعي مراجعة إضافية. صُنّف السلوك مبدئياً ضمن T1059.001 لوجود تنفيذ PowerShell. التصنيف لا يثبت وحده وجود اختراق؛ نحتاج مراجعة Script Block/Process Telemetry، وهوية المستخدم، والاتصالات الناتجة، وأي نشاط لاحق قبل تأكيد الحادث.»</div>
+ <h3>مثال آخر: محاولات تسجيل دخول متعددة</h3>
+ <p>عند ظهور محاولات فاشلة على حسابات كثيرة من مصدر واحد، افحص النمط والنافذة الزمنية وتوزيع أسماء المستخدمين وهل حدث نجاح بعد الفشل. قد يكون المرشح <code>T1110.003 Password Spraying</code> إذا كان النمط يتضمن كلمة مرور أو عدداً قليلاً من الكلمات على حسابات متعددة؛ ثم قد يظهر <code>T1078 Valid Accounts</code> إذا استُخدم حساب صحيح، ثم <code>T1021</code> إذا حدث وصول لخدمات بعيدة. كل خطوة تحتاج دليلاً مستقلاً؛ فنجاح المصادقة لا يثبت وحده أن الحساب مسروق. لا تفترض السلسلة كاملة دون دليل لكل خطوة.</p>
+ <div class="callout warn"><strong>لا تخلط بين التصنيف والإثبات</strong>Technique هي طريقة لوصف سلوك. ظهور Technique في سجل التنبيه قد يكون Mapping من الشركة المصنعة أو قاعدة تحليلية؛ عليك اختبار ما إذا كانت بيانات التنبيه تدعم هذا الربط بالفعل.</div>
+</section>
+
+<section class="section reveal" id="ransomware">
+ <div class="section-head"><h2><span class="num">07</span>سلسلة هجوم الفدية الحديثة بمنظور ATT&CK</h2><span class="tag">إضافة احترافية — Ransomware Kill Chain</span></div>
+ <p>هجمات الفدية الحديثة لم تعد «تشفير فوري»؛ أصبحت عمليات ممتدة من عدة أيام إلى أسابيع تشمل الوصول الأولي، والسرقة قبل التشفير (Double Extortion)، وإضعاف الدفاعات والنسخ الاحتياطية أولاً. فهم هذه السلسلة بمنظور ATT&CK يمنح محلل SOC نقاط كشف مبكرة كثيرة <b>قبل</b> الوصول إلى مرحلة التأثير — وهي المرحلة التي يكون فيها الضرر قد وقع غالباً.</p>
+ <h3>المراحل النموذجية ونقاط الكشف المبكر</h3>
+ <div class="table-wrap"><table><thead><tr><th>المرحلة</th><th>تقنيات ATT&CK الشائعة</th><th>ما الذي قد ترصده؟</th><th>نقطة الكشف المبكر</th></tr></thead><tbody>
+ <tr><td><b>1 — الوصول الأولي</b></td><td><code>T1566</code> Phishing، <code>T1133</code> External Remote Services، <code>T1190</code> Exploit Public-Facing App، <code>T1078</code> Valid Accounts (بما فيها VPN بلا MFA)</td><td>مرفق/رابط تصيّد، دخول VPN من IP غير معتاد، استغلال بوابة مكشوفة، استخدام حساب صحيح خارج الدوام.</td><td>أقوى فرصة للكشف المبكر — راقب حالات فشل/نجاح المصادقة ومصادرها.</td></tr>
+ <tr><td><b>2 — الاستمرارية وترقية الصلاحيات</b></td><td><code>T1053.005</code> Scheduled Task، <code>T1543.003</code> Windows Service، <code>T1068</code> Exploitation for Priv Esc، <code>T1548.002</code> Bypass UAC</td><td>خدمة جديدة (7045/4697)، مهمة مجدولة غريبة (4698)، أدوات مثل AdFind/BloodHound على الجهاز.</td><td>رصد فوري بالغ الأهمية — الوجود هنا يعني أن المهاجم «يجهز» بيئته.</td></tr>
+ <tr><td><b>3 — إضعاف الدفاعات</b></td><td><code>T1685</code> Disable or Modify Tools (تعطيل EDR/AV)، <code>T1685.001</code> تعطيل السجلات، <code>T1685.005</code> مسح السجلات (1102)، <code>T1686.003</code> تعطيل جدار الحماية</td><td>توقف Agent الحماية، فجوة زمنية في السجلات، حذف Shadow Copies عبر <code>vssadmin</code>.</td><td>هذه عادة إشارة استباقية قاطعة قبل التشفير بدقائق أو ساعات — عاملها كحادث عالي الخطورة.</td></tr>
+ <tr><td><b>4 — إعادة الاستطلاع والانتشار</b></td><td><code>T1087</code> Account Discovery، <code>T1018</code> Remote System Discovery، <code>T1021.001/002</code> RDP/SMB، <code>T1550</code> مواد مصادقة بديلة</td><td>فحص منفذ داخلي واسع، RDP بين محطات لا تتواصل عادة، استعلام AD مكثف.</td><td>الحركة الجانبية تترك ضجيجاً في سجلات المصادقة والشبكة — نقطة كشف جماعي.</td></tr>
+ <tr><td><b>5 — الجمع والسرقة قبل التشفير</b></td><td><code>T1005</code> Data from Local System، <code>T1567.002</code> Exfiltration to Cloud Storage، <code>T1114</code> Email Collection</td><td>ضغط ملفات غير معتاد (rar/7z)، رفع ضخم إلى خدمة تخزين سحابية، قواعد تحويل بريد جديدة.</td><td>السرقة تحدث قبل التشفير؛ رصد حجم الرفع الصادر يمكن أن يسبق الكارثة.</td></tr>
+ <tr><td><b>6 — إضعاف الاستعادة</b></td><td><code>T1490</code> Inhibit System Recovery، حذف Shadow Copies، تعطيل خدمات النسخ الاحتياطي</td><td>أوامر <code>vssadmin delete shadows</code>، تغيير سياسات الاستعادة، إيقاف خدمة Backup.</td><td>مع النقطة 3، هذه من أقوى المؤشرات السلوكية لتمييز فدية قادمة.</td></tr>
+ <tr><td><b>7 — التأثير: التشفير والابتزاز</b></td><td><code>T1486</code> Data Encrypted for Impact، <code>T1489</code> Service Stop، ملاحظة فدية</td><td>تغيير امتدادات ملفات جماعي، معدل كتابة مرتفع جداً على الأقراص، توقف خدمات.</td><td>متأخر جداً — الهدف الأمني الحقيقي هو كشف كل ما سبق.</td></tr>
+ </tbody></table></div>
+ <div class="callout danger"><strong>قاعدة عملية لمحلل SOC</strong>إذا رصدت مزيج <b>إضعاف دفاعات + فجوة سجلات + حذف Shadow Copies</b> في نافذة زمنية قصيرة، لا تتعامل معها كأحداث منفصلة منخفضة الخطورة — اربطها فوراً وصعّدها كسلسلة فدية محتملة. الفدية الحديثة «تُعلن عن نفسها» قبل التشفير في أغلب الحالات، لكن فقط لمن يقرأ الإشارات مجتمعة.</div>
+ <div class="callout"><strong>ما الذي يجب أن يكون جاهزاً قبل الحادث؟</strong>احتفظ بنسخ احتياطية <b>غير قابلة للكتابة من الشبكة</b> (Immutable/Offline) واختبر الاستعادة دورياً؛ فعّل MFA على VPN والبريد والحسابات الإدارية؛ وراقب حصيلة التغطية على تقنيات المراحل 1-6 في Navigator (القسم 09). المخرج الأهم لأي برنامج أمني ضد الفدية هو: هل يمكننا رؤية المراحل 1-6 قبل وقوع 7؟</div>
+</section>
+
+<section class="section reveal" id="detection">
+ <div class="section-head"><h2><span class="num">08</span>العلاقة بين ATT&CK و SIEM و EDR و Logs</h2></div>
+ <p>ATT&CK لا يجمع السجلات بنفسه. هو يساعدك في تحديد السلوك الذي تبحث عنه وما نوع البيانات التي قد تكشفه. الـSIEM يجمع ويبحث ويربط الأحداث، والـEDR يراقب نشاط الأجهزة والاستجابة لها، والسجلات هي الأدلة الخام أو شبه الخام.</p>
+ <div class="grid3">
+  <div class="card"><h3>ATT&CK</h3><p>ما سلوك الخصم؟ ما التقنية؟ ما استراتيجية الكشف المحتملة؟</p></div>
+  <div class="card"><h3>Telemetry / Logs</h3><p>ما الأحداث التي سجلتها الأنظمة؟ هل نرى العملية والمستخدم والاتصال والتغيير؟</p></div>
+  <div class="card"><h3>SIEM / EDR</h3><p>كيف نجمع البيانات ونبحث عنها ونربطها ونصدر تنبيهاً أو استجابة؟</p></div>
+ </div>
+ <h3>لا تخلط بين ATT&CK والأدوات والمنصات</h3>
+ <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>ما هو؟</th><th>دوره بجانب ATT&CK</th></tr></thead><tbody>
+ <tr><td><b>MITRE ATT&CK</b></td><td>قاعدة معرفة لتكتيكات وتقنيات وسلوك الخصوم.</td><td>يعطيك لغة لتوصيف السلوك، وتنظيم البحث والكشف وقياس التغطية.</td></tr>
+ <tr><td><b>SIEM</b></td><td>منصة تجمع السجلات وتطبعها وتبحث فيها وتربط الأحداث وتولد التنبيهات.</td><td>تستخدم ATT&CK لوصف ما تكشفه قواعد SIEM ولتحديد سلوكيات تحتاج بحثاً.</td></tr>
+ <tr><td><b>EDR</b></td><td>مراقبة واستجابة على الأجهزة الطرفية، مع Telemetry مثل العمليات والملفات والاتصالات.</td><td>قد يعرض التنبيهات مع ATT&CK Mapping، لكن عليك مراجعة الأدلة الفعلية.</td></tr>
+ <tr><td><b>XDR</b></td><td>توسيع للرصد يشمل عدة مصادر (أجهزة + شبكة + هوية + سحابة) في منصة واحدة.</td><td>يوسع مصادر الربط، لكن التصنيف الظاهر فيه يبقى Mapping يحتاج تحققاً.</td></tr>
+ <tr><td><b>SOAR</b></td><td>أتمتة الاستجابة والتنسيق عبر Playbooks.</td><td>يربط إجراءات الاستجابة بالتصنيف؛ انتبه لتقنية <code>T1685.007</code> إضعاف الدفاعات الذاتية.</td></tr>
+ <tr><td><b>Security Onion</b></td><td>منصة/توزيعة دفاعية تجمع أدوات لرصد وتحليل أحداث الشبكة والأجهزة والسجلات بحسب طريقة النشر والتكامل.</td><td>قد تستخدم معها ATT&CK لتصنيف التنبيهات وتخطيط الرصد؛ Security Onion ليس هو ATT&CK.</td></tr>
+ <tr><td><b>ATT&CK Navigator</b></td><td>أداة رسم طبقات وعرض المصفوفة والتعليقات.</td><td>يعرض تقييمك أو خطتك بصرياً؛ لا يجمع السجلات ولا يثبت فعالية الكشف تلقائياً.</td></tr>
+ <tr><td><b>MITRE D3FEND</b></td><td>قاعدة معرفة تركز على تقنيات وإجراءات الدفاع السيبراني.</td><td>مكمل دفاعي يساعد في التفكير في تدابير مضادة؛ ليس بديلاً عن ATT&CK ولا خريطة واحد-لواحد.</td></tr>
+ </tbody></table></div>
+ <h3>تحديث مهم: Data Sources مقابل Data Components وDetection Strategies وAnalytics</h3>
+ <p>في الإصدارات الأقدم ستجد مصطلح <b>Data Sources</b> وداخلها Data Components. MITRE أعلنت إهمال (Deprecation) نموذج Data Sources في إصدار ATT&CK v18؛ صفحة Data Sources القديمة باقية للرجوع التاريخي، لكن لن تضاف إليها Data Sources جديدة. لا تخلط بين ذلك وبين Data Components: هذه ما زالت جزءاً من نموذج الكشف الحديث وتحدد خصائص البيانات ذات الصلة بالتقنية. في البنية الحديثة ستحتاج إلى فهم Data Components وDetection Strategies وAnalytics.</p>
+ <div class="table-wrap"><table><thead><tr><th>المفهوم الحديث</th><th>معناه العملي</th><th>سؤال SOC الذي يجيب عنه</th></tr></thead><tbody>
+ <tr><td><b>Data Component (DC)</b></td><td>نوع محدد من البيانات أو الخاصية اللازمة لاكتشاف سلوك، مثل إنشاء كائن في Active Directory أو عملية تشغيل.</td><td>أي حقل أو حدث أحتاج أن أراه؟</td></tr>
+ <tr><td><b>Detection Strategy (DET)</b></td><td>منهجية عالية المستوى لاكتشاف Technique معينة، وقد تحتوي أكثر من تحليل حسب المنصة.</td><td>ما منطق الكشف السلوكي الذي ينبغي اتباعه؟</td></tr>
+ <tr><td><b>Analytics (AN)</b></td><td>تنفيذ أو منطق كشف أكثر تحديداً لمنصة أو بيانات معينة، ويشرح تفاصيل استراتيجية الكشف.</td><td>كيف يمكن صياغة قاعدة أو تحليل قابل للتنفيذ؟</td></tr>
+ </tbody></table></div>
+ <div class="callout good"><strong>طريقة تذكرها</strong>Technique = سلوك الخصم. Data Component = البيانات التي أحتاجها. Detection Strategy = فكرة/منهج الكشف. Analytic = التنفيذ التفصيلي لمنطق الكشف.</div>
+ <div class="callout"><strong>مثال مبسط للعلاقة</strong>لرصد إنشاء حساب غير متوقع: السلوك المراد فهمه يُربط بالتقنية المناسبة بعد التحقق؛ قد تحتاج إلى Data Component يلتقط إنشاء كائن Active Directory؛ ثم تقرأ Detection Strategy التي تجمع إشارات ذات صلة؛ وتفحص Analytics المقترحة للمنصة والحقول. بعد ذلك تكتب أو تضبط قاعدة SIEM تناسب أسماء الحقول الفعلية في بيئتك وتختبرها. لا يعني وجود Analytics جاهز في MITRE أن القاعدة تعمل تلقائياً في SIEM الخاص بك.</div>
+ <p class="muted" style="font-size:12px">تنبيه على الأعداد: تحديث v20 المنشور يذكر 106 Data Components و703 Detection Strategies و1,770 Analytics لمجال Enterprise في تلك اللقطة. صفحات القوائم الحية قد تعرض إجماليات تشمل مجالات Enterprise وMobile وICS أو تتغير مع الإصدار؛ لا تخلط الإجمالي الكلي برقم Enterprise وحده.</p>
+ <h3>STIX وTAXII وATT&CK Workbench — هل تحتاجها؟</h3>
+ <div class="table-wrap"><table><thead><tr><th>المفهوم</th><th>معناه</th><th>هل يحتاجه محلل SOC؟</th></tr></thead><tbody>
+ <tr><td><b>STIX</b></td><td>صيغة/نموذج منظم لتمثيل معلومات التهديد والعلاقات بينها بصورة قابلة للقراءة آلياً؛ تتوفر بيانات ATT&CK بصيغ STIX.</td><td>ليس مطلوباً حفظ بنيته في بداية L1؛ مفيد لفهم تبادل البيانات والتكامل والأتمتة.</td></tr>
+ <tr><td><b>TAXII</b></td><td>بروتوكول لنقل ومشاركة معلومات التهديدات بين الأنظمة والخدمات، وليس صيغة وصف للتهديد بحد ذاتها.</td><td>مهم أكثر عند ربط Threat Intelligence Platforms أو تغذية مؤشرات التهديد تلقائياً.</td></tr>
+ <tr><td><b>ATT&CK Workbench</b></td><td>أداة تساعد على استكشاف بيانات ATT&CK وتوسيعها بعناصر وملاحظات مخصصة بحسب احتياج الفريق.</td><td>اختياري للمبتدئ؛ يصبح مفيداً عند إدارة محتوى ATT&CK أو توثيق إضافات داخلية.</td></tr>
+ </tbody></table></div>
+ <div class="callout"><strong>ترتيب التعلم المقترح</strong>ابدأ بالمصفوفة وصفحات Technique وNavigator. ادرس STIX/TAXII عندما تنتقل إلى Threat Intelligence أو أتمتة تبادل البيانات؛ لا تجعلها عائقاً أمام تعلم SOC L1.</div>
+ <h3>أمثلة على مصادر بيانات شائعة في مختبر Windows / SOC</h3>
+ <div class="table-wrap"><table><thead><tr><th>مصدر/سجل</th><th>أمثلة على ما تبحث عنه</th><th>لماذا يهم؟</th></tr></thead><tbody>
+ <tr><td>Windows Security Log</td><td>محاولات تسجيل الدخول، نجاح/فشل المصادقة، إنشاء حساب أو تغيير عضوية مجموعة.</td><td>تحليل إساءة استخدام الحسابات والتغييرات الحساسة.</td></tr>
+ <tr><td>Sysmon</td><td>إنشاء العمليات، اتصالات الشبكة، إنشاء ملفات، تحميل صور/عمليات حسب إعدادات Sysmon.</td><td>يوفر سياقاً أوسع حول Process Tree والسلوك على الجهاز.</td></tr>
+ <tr><td>PowerShell Logs</td><td>تشغيل PowerShell وسجلات Script Block إذا كانت سياسات التسجيل مفعلة.</td><td>يساعد في فهم ما نُفذ، مع الانتباه إلى أن التسجيل والإعدادات قد تختلف.</td></tr>
+ <tr><td>DNS / Proxy / Firewall</td><td>الوجهات، أسماء النطاقات، الاتصالات الصادرة، الحجم والتوقيت.</td><td>ربط التنفيذ بنشاط الشبكة وC2 أو نقل البيانات المحتمل.</td></tr>
+ <tr><td>AD / Identity Provider</td><td>تغييرات الحسابات والمجموعات، تسجيل الدخول، MFA، الأنشطة غير المعتادة.</td><td>اكتشاف إساءة استخدام الحسابات والتحركات عبر الهوية.</td></tr>
+ <tr><td>Microsoft Entra ID / Microsoft 365</td><td>Sign-in Logs وAudit Logs وUnified Audit Log وأحداث MFA وتغييرات التطبيقات والأدوار.</td><td>كشف إساءة استخدام الهوية والسحابة وSaaS؛ انتبه إلى الترخيص والاحتفاظ وسياسات الجمع.</td></tr>
+ <tr><td>AWS CloudTrail</td><td>عمليات API وإدارة الموارد والهوية؛ وقد تتطلب Data Events إعداداً خاصاً لبعض أنواع الموارد.</td><td>مراجعة تغييرات IAM والموارد والأنشطة غير المعتادة في حسابات AWS.</td></tr>
+ <tr><td>Google Cloud Audit Logs</td><td>Admin Activity وData Access وأنشطة الوصول والتغييرات الإدارية بحسب الإعداد.</td><td>تتبع من غيّر ماذا ومتى، مع التحقق من تفعيل أنواع السجلات والاحتفاظ بها.</td></tr>
+ <tr><td>Cloud / SaaS / Email / VPN / Proxy</td><td>سجل نشاط المستخدمين، البريد، الدخول عن بعد، التطبيقات السحابية، وسياسات الوصول.</td><td>توسيع التحقيق خارج الجهاز المحلي وربط السلوك عبر الهوية والمنصات.</td></tr>
+ <tr><td>Linux auth / audit / process logs</td><td>SSH، sudo، su، إنشاء مستخدمين، العمليات والمهام المجدولة بحسب التوزيعة والإعداد.</td><td>تغطية الخوادم وأجهزة Linux بدلاً من حصر الرصد على Windows.</td></tr>
+ </tbody></table></div>
+ <h3>أين أبدأ البحث في Linux؟</h3>
+ <div class="table-wrap"><table><thead><tr><th>المصدر / المسار الشائع</th><th>ما الذي قد تجده؟</th><th>تنبيه مهم</th></tr></thead><tbody>
+ <tr><td><code>/var/log/auth.log</code> (شائع في Debian/Ubuntu)</td><td>مصادقة SSH وsudo وأحداث auth بحسب إعداد النظام.</td><td>قد تختلف الوجهة أو طريقة التسجيل؛ تحقق من rsyslog/journald.</td></tr>
+ <tr><td><code>/var/log/secure</code> (شائع في RHEL وأشباهه)</td><td>رسائل المصادقة وSSH وsudo بحسب إعداد التوزيعة.</td><td>قد تعتمد الأنظمة على journald فقط أو إعداد توجيه مختلف.</td></tr>
+ <tr><td><code>journalctl</code> / systemd-journald</td><td>سجلات الخدمات والنظام والمصادقة بحسب الوحدات والإعداد.</td><td>تحقق من كون السجل persistent أو volatile ومن الصلاحيات والاحتفاظ.</td></tr>
+ <tr><td><code>/var/log/audit/audit.log</code></td><td>أحداث auditd مثل تغييرات مختارة في النظام والعمليات والهوية وفق قواعد audit.</td><td>وجود الملف لا يضمن شمول الأحداث؛ يجب تثبيت auditd وتفعيل قواعد مناسبة وجمع السجل.</td></tr>
+ <tr><td>Shell History (مثل <code>~/.bash_history</code>)</td><td>قد يعطي قرائن على أوامر تفاعلية نفذها المستخدم.</td><td>ليس سجل تدقيق موثوقاً بمفرده: قد لا يُكتب فوراً، وقد يُعدل أو يُحذف، ولا يغطي كل طرق التنفيذ.</td></tr>
+ </tbody></table></div>
+ <h3>مرجع Windows Security Event IDs الذي يفيد محلل SOC</h3>
+ <p>هذه أرقام أحداث شائعة تساعدك في البحث الأولي. هي <b>أحداث سجلات وليست ATT&CK IDs</b>، ولا يساوي ظهور حدث واحد حدوث تقنية هجومية. ظهورها يعتمد على سياسات التدقيق ودور الجهاز ونوع المصادقة وإعدادات جمع السجلات.</p>
+ <div class="table-wrap"><table><thead><tr><th>Event ID</th><th>المعنى المختصر</th><th>أين يفيدك في التحقيق؟</th><th>تنبيه</th></tr></thead><tbody>
+ <tr><td><code>4624</code></td><td>تسجيل دخول ناجح</td><td>ربط مصدر الدخول والحساب والوجهة ونوع تسجيل الدخول مع الأحداث السابقة.</td><td>ليس دليلاً على نشاط خبيث؛ افحص Logon Type والحساب والسياق.</td></tr>
+ <tr><td><code>4625</code></td><td>فشل تسجيل الدخول</td><td>تحليل الرش أو التخمين أو أخطاء كلمات المرور المتكررة.</td><td>لا يكفي وحده لإثبات Password Spraying؛ افحص عدد الحسابات والمصدر والمدة.</td></tr>
+ <tr><td><code>4648</code></td><td>محاولة تسجيل دخول باستخدام بيانات اعتماد صريحة</td><td>البحث عن استخدام حسابات أخرى أو تشغيل عمليات بهوية مختلفة.</td><td>قد يحدث في مهام إدارية شرعية.</td></tr>
+ <tr><td><code>4672</code></td><td>صلاحيات خاصة مُنحت لتسجيل دخول</td><td>مراجعة جلسات الحسابات ذات الامتيازات.</td><td>لا يعني أن الحساب تمت ترقيته للتو؛ قد يكون حساباً إدارياً معتاداً.</td></tr>
+ <tr><td><code>4688</code></td><td>إنشاء عملية جديدة</td><td>ربط اسم العملية وسطر الأوامر والعملية الأم بسلوك مثل Shell أو أدوات النظام.</td><td>تسجيل Command Line يحتاج تفعيل سياسة مناسبة؛ لا يكون متاحاً دائماً.</td></tr>
+ <tr><td><code>4697</code> / <code>7045</code></td><td>تثبيت خدمة جديدة (Security / System)</td><td>البحث عن خدمة غير متوقعة وملفها التنفيذي والحساب الذي شغّلها.</td><td>قد يكون تثبيت برنامج أو تحديثاً مشروعاً.</td></tr>
+ <tr><td><code>4698</code> / <code>4699</code> / <code>4700</code></td><td>إنشاء/حذف/تمكين مهمة مجدولة</td><td>مراجعة مهام Task Scheduler غير المتوقعة (مرتبطة بـT1053.005).</td><td>يتطلب تفعيل سجل Task Scheduler Operational Change.</td></tr>
+ <tr><td><code>4720</code></td><td>إنشاء حساب مستخدم</td><td>تحقق من صاحب العملية والطلب المعتمد والمجموعات التي أضيف إليها الحساب.</td><td>الحدث ليس بحد ذاته إثباتاً لإنشاء حساب خبيث.</td></tr>
+ <tr><td><code>4728</code> / <code>4732</code> / <code>4756</code></td><td>إضافة عضو إلى مجموعة أمنية (Global / Local / Universal)</td><td>مراجعة تغييرات الصلاحيات والعضوية، خصوصاً المجموعات الحساسة.</td><td>تأكد من اسم المجموعة ونوعها وهوية المنفذ.</td></tr>
+ <tr><td><code>4738</code></td><td>تغيير حساب مستخدم</td><td>مراجعة تغيير خصائص أو إعدادات حساب.</td><td>راجع الحقول التي تغيرت وسياق التغيير.</td></tr>
+ <tr><td><code>4740</code></td><td>قفل حساب</td><td>ربط القفل بمحاولات فشل الدخول ومصدرها والأنظمة التي تستخدم الحساب.</td><td>قد يكون بسبب كلمة مرور قديمة في خدمة أو جهاز.</td></tr>
+ <tr><td><code>4768</code> / <code>4769</code></td><td>Kerberos TGT / Service Ticket</td><td>فحص أنماط المصادقة والوصول للخدمات في بيئة Domain.</td><td>تحتاج فهم الحقول والسياق الطبيعي لـKerberos.</td></tr>
+ <tr><td><code>4771</code> / <code>4776</code></td><td>Kerberos pre-auth failure / NTLM credential validation</td><td>تحديد أخطاء المصادقة ومصدرها والحسابات المتأثرة.</td><td>توافرها يعتمد على مكان المصادقة وسياسات التدقيق.</td></tr>
+ <tr><td><code>1102</code></td><td>تم مسح سجل Security</td><td>تحقق من هوية من قام بالمسح وتوقيته والأنشطة السابقة واللاحقة؛ مرشح قوي لسلوك <code>T1685.005</code>.</td><td>قد يحدث إدارياً، والحدث لا يثبت وحده الخبث أو نية الإخفاء.</td></tr>
+ <tr><td><code>5136</code> / <code>5137</code> / <code>5141</code></td><td>تعديل / إنشاء / حذف كائن في Active Directory</td><td>مراجعة تغييرات المستخدمين والمجموعات وOU والكائنات في الدومين.</td><td>يتطلب إعداد Audit Directory Service Changes وقد يحتاج SACL للكائن.</td></tr>
+ </tbody></table></div>
+ <h3>Sysmon Event IDs مفيدة لفهم نشاط الجهاز</h3>
+ <div class="table-wrap"><table><thead><tr><th>Sysmon ID</th><th>الحدث</th><th>أهم استخدام تحقيقي</th></tr></thead><tbody>
+ <tr><td><code>1</code></td><td>Process Create</td><td>العملية، Parent Process، Command Line، المستخدم، Hashes.</td></tr>
+ <tr><td><code>3</code></td><td>Network Connection</td><td>ربط العملية باتصال الشبكة والوجهة والمنفذ؛ قد لا يكون مفعلاً في الإعداد الأساسي.</td></tr>
+ <tr><td><code>7</code></td><td>Image Loaded</td><td>تحميل DLL/صورة داخل عملية؛ قد ينتج حجماً كبيراً من الأحداث ويحتاج ضبطاً.</td></tr>
+ <tr><td><code>8</code></td><td>CreateRemoteThread</td><td>حقن تنفيذ داخل عملية أخرى (مرتبط بـT1055)؛ افحص العملية المصدر والمستهدفة والوظيفة البعيدة.</td></tr>
+ <tr><td><code>10</code></td><td>Process Access</td><td>محاولات الوصول إلى عملية أخرى، ومنها سياقات حساسة مثل LSASS.</td></tr>
+ <tr><td><code>11</code></td><td>File Create</td><td>إنشاء ملفات في مسارات مؤقتة أو Startup أو مجلدات غير متوقعة.</td></tr>
+ <tr><td><code>12–14</code></td><td>Registry Events</td><td>إنشاء أو تعديل أو إعادة تسمية مفاتيح/قيم Registry.</td></tr>
+ <tr><td><code>22</code></td><td>DNS Query</td><td>ربط العملية باستعلامات DNS التي أجرتها.</td></tr>
+ <tr><td><code>25</code></td><td>Process Tampering</td><td>إشارات على العبث بصورة العملية؛ افحص الحدث والسياق مع EDR.</td></tr>
+ </tbody></table></div>
+ <h3>PowerShell Logging</h3>
+ <div class="table-wrap"><table><thead><tr><th>Event ID</th><th>المعنى</th><th>ملاحظات SOC</th></tr></thead><tbody>
+ <tr><td><code>4103</code></td><td>Module Logging</td><td>قد يعرض تفاصيل أوامر/استدعاءات الوحدات بحسب إعدادات التسجيل.</td></tr>
+ <tr><td><code>4104</code></td><td>Script Block Logging</td><td>يساعد في رؤية محتوى Script Blocks المنفّذة؛ يجب تفعيل السياسة المناسبة والتعامل مع حساسية البيانات.</td></tr>
+ </tbody></table></div>
+ <div class="callout warn"><strong>قاعدة مهمة حول التسجيل</strong>Sysmon أداة مستقلة من Microsoft Sysinternals، ولا تفترض أنها مثبتة أو مفعّلة في كل جهاز. تحتاج إلى نشرها واختيار Configuration مناسبة وتجميع سجلها؛ وبعض الأحداث مثل Network Connection (ID 3) لا تُسجل افتراضياً في الإعداد الأساسي. كذلك PowerShell Logging وWindows Advanced Audit Policy تحتاج إعداداً وتهيئة وجمعاً صحيحاً. اختبر إعداد المختبر بنفسك، وسجّل ما هو مفعّل وما هو غير متاح؛ نقص الرؤية فجوة في التحقيق وليس دليلاً على البراءة أو الاختراق. محتوى Script Block قد يتضمن بيانات حساسة، لذا يجب حماية السجلات وتقييد الوصول والاحتفاظ بها وفق سياسة المؤسسة.</div>
+ <p class="muted" style="font-size:12px">أسماء السجلات وأرقام Event ID والتفاصيل المتاحة تعتمد على النظام والإصدار وسياسات Audit وSysmon وEDR. لا تفترض أن حدثاً بعينه سيظهر في كل بيئة، ولا تعتبر غياب السجل دليلاً على عدم وقوع السلوك.</p>
+ <h3>طريقة تحويل Technique إلى Detection عملي</h3>
+ <div class="flow">
+  <div class="step"><b>Behavior</b>حدد السلوك الذي تريد رصده.</div><div class="arrow">←</div>
+  <div class="step"><b>Technique</b>اربطه بتقنية ATT&CK مناسبة.</div><div class="arrow">←</div>
+  <div class="step"><b>Telemetry</b>حدد Data Components والسجلات المتاحة.</div><div class="arrow">←</div>
+  <div class="step"><b>Analytics</b>اكتب شرطاً أو سلسلة سلوكية.</div><div class="arrow">←</div>
+  <div class="step"><b>Test</b>اختبر القاعدة بنشاط آمن ومصرح.</div><div class="arrow">←</div>
+  <div class="step"><b>Tune</b>قلل الضوضاء وراقب الأداء.</div>
+ </div>
+ <h3>مثال بحث تحليلي داخل SIEM — Password Spraying</h3>
+ <p>افترض أن لديك سجلات Windows Authentication. المنطق الأولي هو تجميع محاولات الدخول الفاشلة حسب عنوان المصدر ضمن نافذة زمنية قصيرة، ثم حساب عدد المحاولات وعدد الحسابات المختلفة، وبعدها مراجعة ما إذا تبعها تسجيل دخول ناجح.</p>
+ <pre class="template ltr" id="splExample">Pseudo-SPL — Password Spraying hypothesis (T1110.003)
+FROM Windows_Security_Events
+FILTER EventID = 4625  -- failed logon
+GROUP BY Source_IP, 5-minute-window
+CALCULATE total_failures, distinct_target_accounts
+FLAG groups that exceed the environment's baseline
+CORRELATE with successful logons (for example EventID 4624)
+
+ATT&CK hypothesis: T1110.003 — Password Spraying
+Important: inspect source, target accounts, LogonType, time, and later successful logons.</pre>
+ <button class="btn copy-btn" id="copySpl" type="button">نسخ المثال</button>
+ <div class="callout warn"><strong>حدود مثال 4625</strong>لا تحصر Password Spraying في Event ID 4625 وحده. قد تمر بعض المحاولات عبر Kerberos أو NTLM أو LDAP أو بوابة هوية/سحابة وتظهر في سجلات مختلفة مثل 4771 أو 4776 أو سجلات Domain Controller وIdentity Provider. اربط المصدر وطريقة المصادقة والحسابات والنجاحات اللاحقة، وتأكد من أين تتم المصادقة في بيئتك.</div>
+ <p class="muted" style="font-size:12px">هذا منطق توضيحي وليس قاعدة جاهزة للإنتاج. أسماء الحقول تختلف حسب Parser وData Model، والحدود العددية يجب أن تُضبط حسب خط الأساس وحجم المؤسسة، مع استثناءات للحسابات والأنظمة المعروفة.</p>
+ <h3>مختبر عملي مناسب لبيئة Windows / AD</h3>
+ <div class="table-wrap"><table><thead><tr><th>نشاط آمن ومصرح داخل المختبر</th><th>ما الذي تراجعه؟</th><th>ما الذي تتعلمه؟</th></tr></thead><tbody>
+ <tr><td>تسجيل دخول ناجح وفاشل بحساب تجريبي</td><td>Windows Security Log على الجهاز/الخادم، اسم الحساب، المصدر، الوقت، نوع تسجيل الدخول.</td><td>تمييز سلوك المصادقة الطبيعي وغير المعتاد وربط النمط بـ Credential Access عند وجود دليل.</td></tr>
+ <tr><td>إنشاء مستخدم تجريبي أو تعديل عضويته في مجموعة</td><td>سجلات Active Directory وتغييرات الحسابات والمجموعات، ومن نفّذ التغيير.</td><td>تحديد أثر تغييرات الهوية والصلاحيات وتوثيقها.</td></tr>
+ <tr><td>تشغيل أوامر PowerShell إدارية بريئة</td><td>Process Creation وPowerShell logging إذا كانت مفعلة، وParent Process وهوية المنفذ.</td><td>بناء Baseline للاستخدام الإداري الطبيعي قبل الحكم على PowerShell المشبوه.</td></tr>
+ <tr><td>اتصال RDP مشروع بين جهازين في المختبر</td><td>سجلات تسجيل الدخول على الوجهة، المستخدم والمصدر والتوقيت.</td><td>فهم ما الذي قد يشبه T1021.001 وما الذي يميز الإدارة الطبيعية.</td></tr>
+ </tbody></table></div>
+ <div class="callout warn"><strong>سلامة المختبر</strong>نفّذ هذه التمارين داخل شبكة افتراضية معزولة وبحسابات تجريبية فقط، وتأكد من سياسة كلمات المرور حتى لا تقفل حساباً بالغلط. لا تنفذ تجارب هجومية على أجهزة العمل أو شبكات لا تملك تصريحاً باختبارها.</div>
+</section>
+
+<section class="section reveal" id="navigator">
+ <div class="section-head"><h2><span class="num">09</span>ATT&CK Navigator — كيف تستفيد منه؟</h2><span class="tag">أداة استكشاف وتصور</span></div>
+ <p>Navigator أداة ويب رسمية من MITRE لتصفح المصفوفة ووضع طبقات (Layers) وتعليقات وألوان على التقنيات. تستخدمها الفرق لتصوير التغطية الدفاعية، التخطيط لاختبارات Red/Blue/Purple Team، أو عرض نتائج تحليل تهديدات. هي ليست أداة SIEM ولا تثبت وحدها أن الكشف يعمل.</p>
+ <div class="grid2">
+  <div class="card"><h3>خطوات البداية</h3><p>افتح Navigator، اختر Enterprise Matrix، استكشف Technique، ثم أنشئ Layer جديدة وأضف وصفاً يوضح معيارك للألوان.</p></div>
+  <div class="card"><h3>كيف تلوّن التغطية بشكل صحيح؟</h3><p>حدد معنى اللون أولاً: هل يعني توفر سجل؟ وجود قاعدة؟ نجاح اختبار؟ أم تشغيل مراقبة في الإنتاج؟ لا تخلط هذه المستويات في لون واحد.</p></div>
+ </div>
+ <h3>خطوات استخدام عملية من البداية إلى ملف Layer</h3>
+ <ol>
+  <li>افتح ATT&CK Navigator واختر Enterprise Matrix والإصدار/المجال المناسب.</li>
+  <li>أنشئ Layer جديدة، وسمّها باسم مفهوم مثل <b>Windows SOC Lab — Detection Coverage — 2026-12</b>.</li>
+  <li>حدد التقنيات التي تهم أصولك وتهديداتك؛ لا تبدأ بتلوين كل المصفوفة.</li>
+  <li>ضع معياراً لكل لون أو درجة، واكتب Notes أو Comment فيها مصدر الدليل وتاريخ الاختبار.</li>
+  <li>احتفظ ببيانات مثل: مصادر البيانات، اسم قاعدة الكشف، نتيجة الاختبار، مالك القاعدة، وآخر مراجعة.</li>
+  <li>صدّر Layer بصيغة JSON أو صورة للمشاركة والمراجعة، واحتفظ بنسخة مرتبطة بالإصدار الذي استخدمته.</li>
+ </ol>
+ <h3>سُلّم تغطية تدريبي مقترح — ليس معياراً رسمياً من MITRE</h3>
+ <div class="table-wrap"><table><thead><tr><th>المستوى</th><th>ماذا يعني؟</th><th>هل أعتبر التقنية مغطاة؟</th></tr></thead><tbody>
+ <tr><td>0 — لا نعرف</td><td>لا نعرف إن كانت البيانات موجودة أو لا.</td><td>لا.</td></tr>
+ <tr><td>1 — Visibility</td><td>لدينا سجلات/Telemetry يمكن أن تكشف جزءاً من السلوك.</td><td>لدينا رؤية جزئية فقط.</td></tr>
+ <tr><td>2 — Detection Logic</td><td>لدينا قاعدة أو تحليل يلتقط سلوكاً محدداً.</td><td>ليس بعد؛ القاعدة تحتاج اختباراً.</td></tr>
+ <tr><td>3 — Tested</td><td>اختبرنا القاعدة في بيئة مصرح بها وتحقّقنا من التنبيه وجودته.</td><td>تغطية مختبرة ضمن سيناريو محدد.</td></tr>
+ <tr><td>4 — Operational</td><td>القاعدة مفعلة ومراقبة ومضبوطة ويعالج الفريق تنبيهاتها.</td><td>تغطية تشغيلية، لكنها ليست ضماناً ضد كل الطرق.</td></tr>
+ </tbody></table></div>
+ <h3>مختبر تغطية تفاعلي — جرّب فكرة Layer بنفسك</h3>
+ <div class="playground">
+  <p>هذا محاكاة مصغّرة لفكرة Navigator: اضغط على أي تقنية لتتدرج عبر مستويات التغطية (0 → 4). الهدف أن تلمس عملياً كيف يُبنى ملف تغطية، وكيف يُحسب «نسبة التغطية» من مجموع تقييماتك — ولماذا لا يوجد «لون أخضر عالمي». تقدمك يُحفظ محلياً في متصفحك.</p>
+  <div class="pg-grid" id="pgGrid" role="group" aria-label="مختبر تغطية التقنيات"></div>
+  <div class="pg-summary">
+   <div class="card"><strong id="pgVis">0%</strong><span class="muted">رؤية (مستوى ≥ 1)</span></div>
+   <div class="card"><strong id="pgDet">0%</strong><span class="muted">كشف مختبر (مستوى ≥ 3)</span></div>
+   <div class="card"><strong id="pgOps">0%</strong><span class="muted">تشغيلي (مستوى 4)</span></div>
+  </div>
+  <div class="pg-hint" id="pgHint"></div>
+  <div class="pg-tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" id="pgReset" type="button">تصفير المختبر</button>
+    <button class="btn" id="pgExport" type="button">تصدير التقييم JSON</button>
+  </div>
+ </div>
+ <div class="callout warn"><strong>لا تسعَ إلى 100% Coverage لمجرد اللون</strong>لا تعتبر تعبئة المصفوفة أو تلوين كل الخانات دليلاً على اكتمال الدفاع؛ Navigator وسيلة توضيح وتخطيط، ومعنى كل لون تحدده أنت وتوثقه، وليس هناك لون أخضر عالمي يثبت الحماية. كل بيئة لها تهديدات مختلفة، والتقنية الواحدة قد تُنفذ بطرق متعددة، كما أن المصفوفة لا تحتوي بالضرورة على كل سلوك جديد.</div>
+ <div class="hero-meta"><a class="btn primary" href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener noreferrer">افتح ATT&CK Navigator ↗</a><a class="btn" href="https://attack.mitre.org/matrices/enterprise/" target="_blank" rel="noopener noreferrer">افتح Enterprise Matrix ↗</a><a class="btn" href="https://attack.mitre.org/detectionstrategies/" target="_blank" rel="noopener noreferrer">Detection Strategies ↗</a></div>
+</section>
+
+<section class="section reveal" id="ai">
+ <div class="section-head"><h2><span class="num">10</span>ATT&CK وتحديات الذكاء الاصطناعي — ما أضافه v20</h2><span class="tag new">إضافة احترافية — AI Threat Landscape</span></div>
+ <p>تحديث ATT&CK v20 (أكتوبر 2026) أضاف <b>أول حزمة تقنيات مخصصة لهجمات وأنظمة الذكاء الاصطناعي داخل Enterprise</b>، إلى جانب إضافات ICS. هذا اعتراف رسمي بأن الخصوم يستخدمون أدوات AI (توليد تصيّد وتحسين أتمتة) <b>ويهاجمون أنظمة AI المستخدمة دفاعياً وتشغيلياً في المؤسسات</b>. كمحلل SOC في 2026 وما بعدها، هذا القسم لم يعد رفاهية معرفية.</p>
+ <h3>التقنيات الجديدة في v20 التي يجب أن تعرفها</h3>
+ <div class="table-wrap"><table><thead><tr><th>المعرّف</th><th>التقنية</th><th>ماذا تعني عملياً؟</th><th>ما الذي يقلق فريق SOC؟</th></tr></thead><tbody>
+ <tr><td><code>T1699</code></td><td>Direct Prompt Injection</td><td>أوامر خبيثة تُدخل مباشرة في مدخلات نظام AI لتجاوز تعليماته.</td><td>موظف يلصق نصاً مأخوذاً من مصدر خارجي في مساعد داخلي متصل بأدوات/بيانات.</td></tr>
+ <tr><td><code>T1698</code></td><td>Indirect Prompt Injection</td><td>تعليمات مخفية في محتوى يقرؤه وكيل AI (صفحة، مستند، بريد) فتُنفذ كأوامر.</td><td>أخطر على «وكلاء» AI المرتبطين بالبريد أو الويب أو الأدوات التنفيذية.</td></tr>
+ <tr><td><code>T1700</code></td><td>AI-Enabled Exfiltration</td><td>استخدام خدمات AI كقناة لإخراج البيانات.</td><td>بيانات حساسة تُلصق في أدوات AI خارجية غير معتمدة — راقبها في Proxy وDLP.</td></tr>
+ <tr><td><code>T1608.007</code></td><td>AI Result Poisoning</td><td>تجهيز محتوى مضلل يظهر في نتائج مساعدي البحث/AI لتوجيه الضحايا للتصيّد.</td><td>ضحاياك يثقون بإجابة محرك AI — تصيّد «مدعوم بنتائج بحث».</td></tr>
+ <tr><td><code>T1696</code> (.001/.002)</td><td>Anti-Automation Evasion</td><td>تجاوز CAPTCHA وآليات مكافحة الأتمتة لتوسيع الهجمات الآلية.</td><td>اختفاء أحد أهم إشارات «هذا النشاط آلي وليس بشرياً».</td></tr>
+ <tr><td><code>T1685.007</code></td><td>Impair Autonomous Defenses</td><td>إضعاف أو خداع الدفاعات الذاتية (SOAR/استجابة آلية/وكلاء أمن AI).</td><td>إذا خدعت الأتمتة الدفاعية، فالأدوات التي «تغلق التنبيه تلقائياً» قد تُغلق عينيك.</td></tr>
+ <tr><td><code>T1588.007</code></td><td>Obtain Capabilities: AI</td><td>حصول الخصم على أدوات AI توليدية لخدمة العملية الهجومية.</td><td>تصيّد أفضل صياغة وأكثر إقناعاً، ورفع جودة الأتمتة — لا تغفل أن الخصم أيضاً «متطور».</td></tr>
+ <tr><td><code>T1697</code></td><td>Steal Application Specific Passwords</td><td>سرقة كلمات مرور التطبيقات (App Passwords) التي قد تتجاوز MFA.</td><td>لا تعتبر وجود MFA «حصانة»؛ فحص App Passwords القديمة مهم.</td></tr>
+ </tbody></table></div>
+ <h3>إطار مكمل: MITRE ATLAS — أمن أنظمة AI/ML</h3>
+ <p>إلى جانب ATT&CK، تدير MITRE إطار <b>ATLAS</b> (Adversarial Threat Landscape for AI Systems) المتخصص في الهجمات على أنظمة الذكاء الاصطناعي وتعلم الآلة، ويغطي حالياً 16 تكتيكاً وعشرات التقنيات (تضم أيضاً التقنيات المشتركة مع ATT&CK مثل Prompt Injection). القاعدة العملية: إن كانت مؤسستك <b>تستخدم</b> أنظمة AI/ML (مساعدون داخليون، وكلاء، نماذج خاصة)، فنطاق التهديد الخاص بك = ATT&CK + ATLAS معاً، لا ATT&CK وحده.</p>
+ <h3>ماذا يعني هذا لمحلل SOC عملياً؟</h3>
+ <div class="grid2">
+  <div class="card"><h3>1) اسأل: ما أصول AI عندنا؟</h3><p>احصر أدوات AI المعتمدة (مساعدون، وكلاء متصلون بالبريد أو أدوات، بوتات داخلية) واسأل: من يملكها؟ ما صلاحياتها؟ ما سجلاتها؟ لا يمكنك رصد إساءة استخدام أداة لا تعرف بوجودها.</p></div>
+  <div class="card"><h3>2) راقب استخدام AI الخارجي</h3><p>مرّر قائمة نطاقات خدمات AI عبر Proxy/DNS/Cloud Audit. استخدام خدمة AI غير معتمدة لبيانات حساسة هو مرشح مبكر لـT1700 (AI-Enabled Exfiltration) حتى لو كان بسذاجة موظف فضولي.</p></div>
+  <div class="card"><h3>3) لا تثق بأتمتة دفاعية بلا رقابة</h3><p>مع ظهور T1685.007 (إضعاف الدفاعات الذاتية)، راجع سجلات SOAR ووكلاء الاستجابة الآلية نفسها: من عدّل الـPlaybooks؟ هل أُغلق تنبيه «تلقائياً» بشكل غير معتاد؟</p></div>
+  <div class="card"><h3>4) ارفع وعي المستخدمين</h3><p>مع T1608.007 وT1698، صار التهديد يصل عبر «إجابات» ومستندات. درّب الفرق على عدم لصق بيانات حساسة في أدوات AI عامة، وعلى عدم تنفيذ ما يقترحه مساعد AI دون مراجعة.</p></div>
+ </div>
+ <div class="callout strong"><strong>خلاصة للفريق</strong>لا تحتاج أن تصبح مهندس ML؛ تحتاج أن تعامل أنظمة AI كأصل تقني له سجلات وصلاحيات وتهديدات — وأن تضيف تقنيات v20 الخمس الأولى إلى قائمة صيدك واختبارات تغطيتك. المؤسسات التي تحظر الأدوات دون توفير بديل معتمد ومراقَب، تدفع الاستخدام إلى «الظل» حيث لا سجلات ولا رؤية.</div>
+</section>
+
+<section class="section reveal" id="hunting">
+ <div class="section-head"><h2><span class="num">11</span>الصيد الاستباقي Threat Hunting — من رد الفعل إلى المبادرة</h2><span class="tag new">إضافة احترافية — Hypothesis-Driven Hunting</span></div>
+ <p>الصيد الاستباقي هو البحث النشط عن نشاط خبيث <b>لم يطلق تنبيهاً بعد</b>، انطلاقاً من فرضية قابلة للاختبار بدلاً من انتظار الأدوات. ATT&CK هو العمود الفقري لكل صيد جاد: يمنحك قائمة فرضيات جاهزة («هل يستطيع أحدهم تنفيذ T1053.005 في بيئتنا دون أن نرى؟») بدلاً من البحث العشوائي في السجلات.</p>
+ <h3>دورة الصيد الاحترافية</h3>
+ <div class="flow">
+  <div class="step"><b>1 — Hypothesis</b>فرضية مبنية على تقنية/مجموعة تهديد.</div><div class="arrow">←</div>
+  <div class="step"><b>2 — Scope & Data</b>حدد الأصول والسجلات والنافذة الزمنية.</div><div class="arrow">←</div>
+  <div class="step"><b>3 — Query & Enrich</b>استعلم واربط السياق والخط الأساسي.</div><div class="arrow">←</div>
+  <div class="step"><b>4 — Triage</b>افصل الإيجابيات الكاذبة عن الأصيلة.</div><div class="arrow">←</div>
+  <div class="step"><b>5 — Respond</b>استجب لما ثبت ووثّق ما وجدته.</div><div class="arrow">←</div>
+  <div class="step"><b>6 — Automate</b>حوّل ما ثبت إلى قاعدة كشف دائمة.</div>
+ </div>
+ <h3>من أين تأتي فرضيات الصيد؟</h3>
+ <div class="table-wrap"><table><thead><tr><th>مصدر الفرضية</th><th>مثال</th><th>ملاحظة مهنية</th></tr></thead><tbody>
+ <tr><td><b>فجوات التغطية في Navigator</b></td><td>«التقنية T1003.001 مستوى 0-1 عندنا؛ لنفترض أنها تحدث الآن ونصطادها».</td><td>ابدأ بالتقنيات عالية الاحتمال في بيئتك (Windows/AD → LSASS وRDP وPowerShell).</td></tr>
+ <tr><td><b>تقارير الاستخبارات (CTI)</b></td><td>تقرير عن حملة تستهدف قطاعك بـT1133 على VPN بلا MFA.</td><td>حوّل سلوكيات المجموعة إلى استعلامات، لا تعتمد على أسماء IOCs القابلة للتغيير وحدها.</td></tr>
+ <tr><td><b>Pyramid of Pain</b></td><td>الصيد على سلوك/تقنية أثبت من الصيد على Hash أو IP.</td><td>IOCs = نتائج ضعيفة سريعة التقادم؛ TTPs = صيد أكثر دواماً — وهذا جوهر ATT&CK.</td></tr>
+ <tr><td><b>أحداث لا تطلق تنبيهاً</b></td><td>«لدينا بيانات Sysmon EID 10 لعمليات LSASS، لكن لا قاعدة عليها».</td><td>فجوة منطق كشف فوق رؤية موجودة — أرخص أنواع الفرضيات اختباراً.</td></tr>
+ <tr><td><b>تحليل تصرفات الخصم (Cyber Threat Intel الداخلي)</b></td><td>قراءة ملاحظات تحقيقات سابقة واستنتاج تسلسلات مكررة.</td><td>خصومك الفعليون، وليس خصوم التقاير العالمية، هم أفضل مصدر فرضيات.</td></tr>
+ </tbody></table></div>
+ <h3>مثال صيد عملي بفرضية ATT&CK</h3>
+ <div class="callout"><b>الفرضية:</b> «مهاجم يستخدم T1003.001 (وصول LSASS) عبر أداة غير معروفة لـEDR، فما زال Sysmon EID 10 (Process Access) يلتقط الوصول دون أن يطلق EDR تنبيهاً».</div>
+ <pre class="template ltr" id="huntExample">Hunt query (pseudo-KQL, tune to your schema):
+SysmonEID10
+| where TargetImage endswith "lsass.exe"
+| where GrantedAccess in ("0x1010","0x1410","0x143a","0x40")   // read/dump access masks
+| where SourceImage !in~ (known_legit_processes)               // from YOUR baseline
+| summarize count(), dcount(Host) by SourceImage, Host, bin(TimeGenerated, 1h)
+| order by count_ desc
+
+ATT&CK: T1003.001 — OS Credential Dumping: LSASS Memory
+Expected noise: AV scans, some backup agents — document them as exclusions, not as "benign forever".
+Output: if confirmed → IR + new detection rule; if not → document gap & coverage level 3.</pre>
+ <button class="btn copy-btn" id="copyHunt" type="button">نسخ مثال الصيد</button>
+ <div class="callout warn"><strong>حدود الصيد — انتبه</strong>الصيد لا يثبت «النظافة»؛ نتيجة «لم أجد شيئاً» تعني فقط «لم أجد دليلاً على هذه الفرضية بهذه البيانات في هذا النطاق الزمني». الصيد الناضج يُقاس بجودة الفرضيات وتراكم القواعد المحولة منه، لا بعدد الساعات المبذولة.</div>
+ <div class="callout good"><strong>مخرجات الصيد المحترف</strong>كل عملية صيد تنتهي بواحدة من ثلاث: (1) اكتشاف حقيقي → تحقيق، (2) فجوة كشف → قاعدة/بيانات جديدة، (3) تثبيت خط أساس أقوى. جميعها قيمة — وثّقها دائماً في ملف Hunting Log مع التقنية المرتبطة ونتيجة الاختبار وتاريخه.</div>
+</section>
+
+<section class="section reveal" id="memorize">
+ <div class="section-head"><h2><span class="num">12</span>هل يجب حفظ MITRE ATT&CK؟ ماذا أحفظ وماذا أفهم؟</h2><span class="tag">الأهم: مهارة البحث والتطبيق</span></div>
+ <div class="callout good"><strong>الإجابة المباشرة</strong>لا تحفظ كل Techniques ولا كل IDs ولا كل أسماء المصفوفة. هذا غير عملي لأن القاعدة كبيرة وتتطور. احفظ الفكرة وطريقة التنقل، وافهم التكتيكات، وكن مألوفاً بأكثر التقنيات صلة بالبيئة التي تعمل عليها. أثناء العمل ارجع إلى صفحة التقنية الرسمية.</div>
+ <div class="table-wrap"><table><thead><tr><th>الموضوع</th><th>هل أحفظه؟</th><th>المستوى المطلوب منك</th></tr></thead><tbody>
+ <tr><td>معنى Tactic / Technique / Sub-technique / Procedure</td><td><span class="tag">نعم — أساسي</span></td><td>تستطيع شرح الفرق بمثال من عندك.</td></tr>
+ <tr><td>المعنى العام للتكتيكات الـ15 (ومنها Stealth وDefense Impairment الجديدان)</td><td><span class="tag">نعم — فهم واستدعاء</span></td><td>تعرف أين يقع السلوك تقريباً ولماذا؛ ليس مطلوباً حفظ الوصف الحرفي.</td></tr>
+ <tr><td>كل IDs في Enterprise Matrix</td><td><span class="tag">لا</span></td><td>تعرف كيف تبحث بالاسم أو السلوك وتتحقق من المعرّف.</td></tr>
+ <tr><td>التقنيات الشائعة مثل PowerShell وBrute Force وValid Accounts وRemote Services</td><td><span class="tag">ألفة عملية</span></td><td>تشرح السلوك والمؤشرات والسجلات والبدائل الطبيعية.</td></tr>
+ <tr><td>تقنيات AI الجديدة في v20 (T1698/T1699/T1700…)</td><td><span class="tag">اعرف المفهوم</span></td><td>تفهم الفكرة والمخاطر وتربطها بأصول AI في بيئتك عند ظهورها.</td></tr>
+ <tr><td>Data Components وDetection Strategies وAnalytics</td><td><span class="tag">افهمها جيداً</span></td><td>تربط السلوك بالبيانات المطلوبة ومنطق الكشف.</td></tr>
+ <tr><td>Groups / Software / Campaigns</td><td><span class="tag">بحث عند الحاجة</span></td><td>تفهم علاقتها بالتقنيات ولا تحفظ كل الأسماء.</td></tr>
+ <tr><td>Navigator</td><td><span class="tag">طبّق عملياً</span></td><td>إنشاء Layer وتفسير التغطية وحدودها.</td></tr>
+ </tbody></table></div>
+ <h3>مستوى الإتقان المتوقع حسب المرحلة</h3>
+ <div class="table-wrap"><table><thead><tr><th>مرحلة التعلم</th><th>ما ينبغي أن تستطيع فعله</th><th>هل يلزم حفظ IDs؟</th></tr></thead><tbody>
+ <tr><td>قبل SOC / بداية L1</td><td>شرح Tactic وTechnique وSub-technique وProcedure، ومعرفة التكتيكات الـ15، واستخدام البحث في الموقع.</td><td>احفظ أسماء ومعاني عدد محدود من التقنيات الأساسية فقط.</td></tr>
+ <tr><td>SOC L1</td><td>قراءة Alert، تحديد التقنية المرشحة، مراجعة الأدلة والسياق، وكتابة Mapping مبدئي مع سبب واضح.</td><td>ألفة جيدة بالتقنيات المتكررة في بيئتك؛ لا تحفظ القائمة كاملة.</td></tr>
+ <tr><td>SOC L2 / IR</td><td>بناء Timeline، ربط تقنيات متعددة، تحديد Scope، تقييم الفرضيات وتوثيق ما هو مؤكد أو غير مؤكد.</td><td>تذكّر مجموعة أكبر من IDs، لكن ارجع إلى المرجع لتفاصيل كل حالة.</td></tr>
+ <tr><td>Threat Hunter</td><td>بناء فرضيات صيد من التقنيات وتحويلها لاستعلامات وقراءة النتائج بحكمة.</td><td>تذكّر قصص السلوك أهم من الأرقام؛ الاستعلام يبدأ من السلوك لا من الرقم.</td></tr>
+ <tr><td>Detection Engineering</td><td>تحويل التقنية إلى بيانات ومنطق اختبار وقاعدة قابلة للقياس والصيانة.</td><td>افهم تفاصيل Data Components وDetection Strategies وAnalytics أكثر من حفظ الأرقام.</td></tr>
+ </tbody></table></div>
+ <h3>بطاقات مراجعة سريعة — اضغط على البطاقة لقلبها</h3>
+ <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="قلب بطاقة المراجعة"><div class="flash-inner">
+  <div class="flash-face front"><div><strong id="flashFront">Tactic تعني ماذا؟</strong><span>اضغط لمعرفة الإجابة</span></div></div>
+  <div class="flash-face back"><div><strong id="flashBack">الهدف أو السبب الذي يحاول الخصم تحقيقه — Why.</strong><span>اضغط للعودة إلى السؤال</span></div></div>
+ </div></div>
+ <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" id="prevFlash" type="button">السابق</button><span class="tag" id="flashIndex" style="align-self:center">1 / 14</span><button class="btn" id="nextFlash" type="button">التالي</button><button class="btn" id="shuffleFlash" type="button">🔀 خلط</button></div>
+</section>
+
+<section class="section reveal" id="prereq">
+ <div class="section-head"><h2><span class="num">13</span>ما المتطلبات قبل دراسة MITRE ATT&CK؟</h2></div>
+ <p>لا تحتاج إلى شهادة أو اشتراك مدفوع حتى تتعلم الإطار. لكنك ستفهمه بشكل أفضل عندما تمتلك أساسيات قراءة البيئة التي يصف سلوكها.</p>
+ <div class="grid2">
+  <div class="card"><h3>Networking</h3><p>DNS، IP، TCP/UDP، HTTP/HTTPS، VPN، Firewall، المنافذ، الاتصالات الداخلية والخارجية.</p><span class="tag">أساسي لمحلل SOC</span></div>
+  <div class="card"><h3>Windows & Active Directory</h3><p>المستخدمون والمجموعات والصلاحيات، المصادقة، Domain، GPO، Event Viewer، وأنواع تسجيل الدخول.</p><span class="tag">أساسي في بيئات الشركات</span></div>
+  <div class="card"><h3>Linux</h3><p>المستخدمون والصلاحيات والعمليات وSSH وsudo والسجلات مثل auth وsyslog/journal بحسب التوزيعة.</p><span class="tag">أساسي لتغطية الخوادم</span></div>
+  <div class="card"><h3>Logs & SIEM</h3><p>القدرة على قراءة الحقول والتوقيت والمصدر والوجهة والبحث والتجميع وربط الأحداث.</p><span class="tag">ضروري للتطبيق</span></div>
+  <div class="card"><h3>PowerShell / Command Line</h3><p>فهم الاستخدام الإداري الطبيعي، وسطر الأوامر، وعلاقة Parent/Child Process.</p><span class="tag">مهم جداً لـ Windows SOC</span></div>
+  <div class="card"><h3>Security Fundamentals</h3><p>مفاهيم IOC وTTP وMalware وPhishing وPrivilege وPersistence وIncident Response.</p><span class="tag">مهم لفهم السياق</span></div>
+ </div>
+ <h3>مهارات مساعدة ترفع استفادتك من ATT&CK</h3>
+ <div class="grid2">
+  <div class="card"><h3>Process Investigation</h3><p>فهم Process Tree وParent/Child وCommand Line وHashes وتوقيت التشغيل وحساب التنفيذ.</p></div>
+  <div class="card"><h3>Authentication Analysis</h3><p>فهم Logon Types وKerberos وNTLM وMFA وVPN والتمييز بين Source وTarget.</p></div>
+  <div class="card"><h3>Query Skills</h3><p>أساسيات البحث والتصفية والتجميع والربط والنافذة الزمنية في SIEM مثل SPL أو KQL بحسب المنصة.</p></div>
+  <div class="card"><h3>Incident Writing</h3><p>صياغة Timeline، فصل Facts عن Hypotheses، وكتابة Evidence وConfidence وNext Steps.</p></div>
+ </div>
+ <h3>اختبر جاهزيتك قبل التطبيق</h3>
+ <div class="checklist" id="prereqChecks">
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="pre-network"><span>أستطيع تفسير IP وDNS والاتصال بين جهازين وتحديد المصدر والوجهة.</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="pre-windows"><span>أفهم المستخدمين والمجموعات وActive Directory وWindows Event Viewer.</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="pre-linux"><span>أستطيع قراءة سجل Linux وفهم SSH وsudo والعمليات والصلاحيات.</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="pre-logs"><span>أستطيع قراءة سجل ومعرفة Timestamp وHostname وUsername وSource/Destination IP.</span></label>
+  <label class="check-row"><input type="checkbox" class="save-check" data-key="pre-siem"><span>أستطيع تنفيذ بحث بسيط في SIEM أو أداة تحليل Logs، حتى لو كانت في مختبر.</span></label>
+ </div>
+ <p class="muted" style="font-size:12px">بما أنك أنهيت أساسيات Linux وSecurity+ ودرست CCNA وWindows Server، فالخطوة ذات العائد الأكبر الآن هي توصيل هذه المعارف بالسجلات والتحقيقات العملية: Windows/AD Events وSysmon وDNS/Firewall ثم SIEM. لا تحتاج إلى إعادة دراسة كل الأساسيات من البداية.</p>
+</section>
+
+<section class="section reveal" id="plan">
+ <div class="section-head"><h2><span class="num">14</span>خطة دراسة عملية — من الفهم إلى استخدامه في التحقيق</h2><span class="tag">12 جلسة قابلة للتعديل</span></div>
+ <p>نفّذ الجلسات بالترتيب. لا تجعل هدفك إنهاء عدد كبير من صفحات MITRE؛ اجعل لكل جلسة ناتجاً ملموساً تحفظه في ملف ملاحظات أو تقرير مختبر.</p>
+ <div class="progress-caption"><span>إنجاز خطة الدراسة</span><b id="planPct">0%</b></div><div class="progress-mini"><div id="planBar"></div></div>
+ <div class="checklist" id="planChecks">
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan1"><span><b>الجلسة 1:</b> اقرأ تعريف ATT&CK والفرق بين Tactic وTechnique وSub-technique وProcedure. <em>الناتج: شرحها بمثال واحد.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan2"><span><b>الجلسة 2:</b> استكشف Enterprise Matrix وتعرّف على التكتيكات الـ15 ومنها Stealth وDefense Impairment. <em>الناتج: ملخص من سطر واحد لكل Tactic.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan3"><span><b>الجلسة 3:</b> ادرس T1059 وT1059.001 وراجع صفحاتها. <em>الناتج: مؤشرات PowerShell وسجلات تحتاجها للتحقق.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan4"><span><b>الجلسة 4:</b> ادرس T1110 وT1110.003 وT1078. <em>الناتج: سيناريو تحرٍ عن Password Spraying وتسجيل دخول ناجح.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan5"><span><b>الجلسة 5:</b> ادرس T1021 وT1021.001 وT1003. <em>الناتج: قائمة أدلة للتحقق من RDP وCredential Access.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan6"><span><b>الجلسة 6:</b> افهم Data Components وDetection Strategies وAnalytics. <em>الناتج: ارسم علاقة Technique → Data → Detection.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan7"><span><b>الجلسة 7:</b> استكشف Navigator وأنشئ Layer شخصية، ثم جرّب مختبر التغطية في هذا الدليل. <em>الناتج: تقييم 5 تقنيات مع كتابة معيار واضح لكل لون.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan8"><span><b>الجلسة 8:</b> افتح سجلات مختبر Windows/AD وSysmon إن كان مفعلاً. <em>الناتج: جدول حدث → حقل → Technique محتملة.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan9"><span><b>الجلسة 9:</b> درّس سلسلة هجوم الفدية (القسم 07) واربطها بأرقام الأحداث. <em>الناتج: خطة كشف مبكر لثلاث مراحل على الأقل.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan10"><span><b>الجلسة 10:</b> اقرأ تقنيات AI في v20 (T1698/T1699/T1700) واطلب قائمة أدوات AI المعتمدة في مؤسستك. <em>الناتج: تقييم بسيط لأصول AI من منظور الرصد.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan11"><span><b>الجلسة 11:</b> نفّذ صيداً مصغراً بفرضية واحدة من القسم 11. <em>الناتج: تقرير صيد قصير بنتيجة ومخرج.</em></span></label>
+  <label class="check-row"><input type="checkbox" class="save-check plan-check" data-key="plan12"><span><b>الجلسة 12:</b> راجع الاختبار والبطاقات، ثم اختر 3 تقنيات تحتاج تعمقاً. <em>الناتج: قائمة نقاط ضعف وخطوة تدريب تالية.</em></span></label>
+ </div>
+ <h3>قالب تقرير SOC مختصر — استخدمه في المختبر</h3>
+ <pre class="template" id="reportTemplate">Case / Alert ID:
+Date & Time (Timezone):
+Affected Host(s):
+User / Account:
+Alert Source (SIEM / EDR / Other):
+
+Observed Behavior:
+- ما الذي رُصد فعلياً؟ (افصل الملاحظة عن الاستنتاج)
+
+Evidence:
+- Process / Command Line:
+- Authentication Events:
+- Network / DNS / Firewall:
+- Relevant Log Sources:
+
+ATT&CK Mapping (tentative):
+- ATT&CK version / review date:
+- Tactic:
+- Technique / Sub-technique ID:
+- لماذا يتوافق السلوك مع هذا التصنيف؟
+- ما الأدلة الناقصة أو البدائل المحتملة؟
+
+Scope & Correlation:
+- Hosts / Users / IPs أخرى تم فحصها:
+- نشاط سابق أو لاحق مرتبط:
+
+Assessment:
+- Benign / Suspicious / Likely Malicious / Inconclusive:
+- Confidence and rationale:
+
+Recommended Next Steps / Escalation:
+- ما المطلوب؟ ومن الجهة المسؤولة؟
+- هل تم اتباع Runbook؟</pre>
+ <button class="btn copy-btn" id="copyTemplate" type="button">نسخ قالب التقرير</button>
+</section>
+
+<section class="section reveal" id="metrics">
+ <div class="section-head"><h2><span class="num">15</span>مقاييس SOC المدعومة بـ ATT&CK — كيف تثبت أنك تتقدم؟</h2><span class="tag new">إضافة احترافية — SOC Metrics</span></div>
+ <p>«نستخدم ATT&CK» ليس هدفاً بذاته؛ القيمة تثبت بالأرقام. المقاييس التالية هي اللغة التي يفهمها الإدارة، وطريقة الفريق لقياس تطوره الموضوعي. لاحظ أن كل مقياس له فخاخ تفسير — مقياس بلا سياق أسوأ من لا مقياس.</p>
+ <h3>المقاييس الأساسية</h3>
+ <div class="table-wrap"><table><thead><tr><th>المقياس</th><th>ماذا يقيس؟</th><th>كيف يرتبط بـ ATT&CK؟</th><th>فخ التفسير</th></tr></thead><tbody>
+ <tr><td><b>MTTD</b> — Mean Time to Detect</td><td>متوسط الزمن من بدء النشاط الخبيث (أو دخوله البيئة) إلى اكتشافه.</td><td>تُحسب لكل تقنية/تكتيك؛ تقنية MTTD مرتفع = فرصة تحسين كشف أو صيد.</td><td>بلا Timestamp دقيق لبداية النشاط يصبح الرقم تخميناً؛ سجّل مصدر الزمن.</td></tr>
+ <tr><td><b>MTTR</b> — Mean Time to Respond/Resolve</td><td>متوسط الزمن من التنبيه إلى الاستجابة/الإغلاق المؤسَّس.</td><td>راجع MTTR لكل Technique؛ الارتفاع قد يعني نقص Runbook أو صلاحيات.</td><td>إغلاق سريع بلا تحقيق جيد يُظهر MTTR ممتازاً ووهم أمن.</td></tr>
+ <tr><td><b>Coverage Ratio</b></td><td>نسبة التقنيات ذات التغطية (وفق سلم المستويات 0-4 من القسم 09).</td><td>هو المقياس المركزي لربط ATT&CK بالقدرات؛ يُعرض حسب التكتيك والأولوية.</td><td>النسبة الخام تضلل؛ 30% مغطاة «تشغيلياً» لتقنيات تهديداتك الفعلية أفضل من 70% «نظرياً».</td></tr>
+ <tr><td><b>Top Techniques Encountered</b></td><td>أكثر التقنيات مشاهدة في تنبيهات وصيد مؤسستك (فترة زمنية).</td><td>يوجّه أولويات التعلم والكشف؛ يمنع الانبهار بالمصفوفة كاملة.</td><td>يعكس ما تكشفه لا ما يهاجمك به فعلاً (False Negatives غير مرئية) — اربطه بالصيد.</td></tr>
+ <tr><td><b>False Positive Rate</b> لكل قاعدة</td><td>نسبة التنبيهات غير الخبيثة من إجمالي تنبيهات القاعدة.</td><td>قاعدة عالية الضوضاء لتقنية ما تعني حاجتها لإعادة ضبط أو خط أساس أفضل.</td><td>لا تحذف القاعدة لمجرد الضوضاء؛ استثنِ وضبّط — الحذف يخلق فجوة صامتة.</td></tr>
+ <tr><td><b>Hunting Findings</b></td><td>عدد عمليات الصيد التي أنتجت اكتشافاً أو قاعدة جديدة أو خط أساس.</td><td>كل finding يُربط بتقنية ويرفع مستوى تغطيتها في Navigator.</td><td>لا تقس «ساعات الصيد»؛ الناتج هو المقياس لا المجهود.</td></tr>
+ </tbody></table></div>
+ <h3>كيف تقدم هذا للإدارة في 5 أسطر؟</h3>
+ <div class="callout"><b>نموذج عرض شهري:</b> «خلال هذا الربع: أضفنا كشفاً تشغيلياً (مستوى 4) لـ 12 تقنية ذات أولوية تغطي مراحل الوصول والحركة الجانبية لهجمات الفدية. متوسط MTTD لهذه التقنيات انخفض من 3 أيام إلى 6 ساعات بعد إضافة قواعد مصدرها عمليات الصيد. أعلى 5 تقنيات نواجهها: T1078, T1059.001, T1110.003, T1021.001, T1566. الفجوة التالية المخططة: تقنيات إضعاف الدفاعات (T1685) — لا نمتلك حالياً رؤية على تعديل سياسات التسجيل.»</div>
+ <div class="callout warn"><strong>قاعدة ذهبية للمقاييس</strong>لا يوجد مقياس واحد «يفوز»؛ قدم دائماً ثلاثية: (1) نسبة التغطية ذات الأولوية، (2) MTTD/MTTR للتنبيهات المؤكدة، (3) أهم الفجوات القادمة مع خطة معالجتها. هذه الثلاثية تحول ATT&CK من «مصفوفة ملونة» إلى قصة إدارية قابلة للتمويل.</div>
+</section>
+
+<section class="section reveal" id="dacode">
+ <div class="section-head"><h2><span class="num">16</span>Detection-as-Code — من الفكرة إلى قاعدة بصيغة قابلة للإصدار</h2><span class="tag new">إضافة احترافية — Sigma & Detection Engineering</span></div>
+ <p>الفكرة: تعامل مع كل قاعدة كشف كما يتعامل المطور مع الكود — بصيغة نصية قابلة للمراجعة (Code Review)، والإصدار (Versioning)، والاختبار (CI)، وإعادة الاستخدام عبر منصات مختلفة. <b>Sigma</b> صيغة مفتوحة المصدر شائعة لوصف قواعد كشف السجلات بشكل محايد للمنصة، وتُحوَّل عبر أدوات (Sigma Converter / pySigma) إلى صيغ SIEM فعلية مثل Splunk SPL أو Sentinel KQL أو Elastic. القواعد تُوسم بتقنيات ATT&CK مباشرة.</p>
+ <h3>مثال Sigma حقيقي — إنشاء مهمة مجدولة (T1053.005)</h3>
+ <pre class="template ltr" id="sigmaExample">title: Suspicious Scheduled Task Creation
+id: c2c3aff3-4b46-4b6e-8f2e-5c8e9a1b0000  # replace with a generated UUID
+status: experimental
+description: Detects creation of a scheduled task via schtasks, a common
+  persistence mechanism (ATT&CK T1053.005). Tune exclusions to your admin baseline.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  condition: selection
+falsepositives:
+  - Legitimate software installation and admin scripts
+level: medium</pre>
+ <button class="btn copy-btn" id="copySigma" type="button">نسخ قاعدة Sigma</button>
+ <h3>لماذا يهتم محلل SOC بها حتى لو لم يكن مهندس كشف؟</h3>
+ <div class="grid2">
+  <div class="card"><h3>لغة موحدة للفريق</h3><p>مراجعة قاعدة جديدة تصبح Pull Request قابل للنقاش: هل الشرط صحيح؟ هل الإيجابيات الكاذبة مقبولة؟ هل الوسم ATT&CK دقيق؟</p></div>
+  <div class="card"><h3>قابلية نقل القواعد</h3><p>نفس القاعدة تُحوَّل لصيغة منصات متعددة؛ عند تغيير SIEM لا تبدأ من الصفر — مكتبة Sigma/Hayabusa/… مجتمعية جاهزة.</p></div>
+  <div class="card"><h3>وسوم ATT&CK داخل القاعدة</h3><p>الوسوم (attack.t1053.005) تتيح قياس التغطية آلياً: استخرج الوسوم من كل قواعدك وقارنها بالمصفوفة.</p></div>
+  <div class="card"><h3>اختبار قبل النشر</h3><p>بيئات الاختبار الآلي (CI) تشغّل القاعدة على سجلات معروفة (مؤكدة خبيثة/شرعية) وتقيس النتائج قبل الإنتاج.</p></div>
+ </div>
+ <div class="callout warn"><strong>تحذير مهم</strong>القاعدة أعلاه مثال تعليمي مبسط وستنتج ضوضاء في بيئة حقيقية (سكربتات الإدارة المشروعة تنشئ مهام مجدولة أيضاً). لا تنسخ قواعد إلى الإنتاج دون: تقييم الضوضاء على بياناتك، إضافة الاستثناءات، واختبار الإيجابيات الكاذبة والحقيقية. القاعدة السيئة أسوأ من غيابها لأنها تستهلك وقت الفريق.</div>
+ <h3>دورة حياة القاعدة الاحترافية (Rule Lifecycle)</h3>
+ <div class="flow">
+  <div class="step"><b>Draft</b>تُكتب بصيغة Sigma مع وسم ATT&CK.</div><div class="arrow">←</div>
+  <div class="step"><b>Review</b>مراجعة زميل + دقة الوسم.</div><div class="arrow">←</div>
+  <div class="step"><b>Test</b>تشغيل على بيانات تاريخية وقياس الضوضاء.</div><div class="arrow">←</div>
+  <div class="step"><b>Deploy</b>تحويل لصيغة SIEM ونشر تدريجي.</div><div class="arrow">←</div>
+  <div class="step"><b>Monitor</b>متابعة معدلات FP وتوثيق المالك.</div><div class="arrow">←</div>
+  <div class="step"><b>Retire</b>إيقاف ما ثبت عدم جدواه مع تسجيل السبب.</div>
+ </div>
+</section>
+
+<section class="section reveal" id="quickref">
+ <div class="section-head"><h2><span class="num">17</span>مرجع سريع: أسئلة تسألها لنفسك أثناء التحقيق</h2></div>
+ <div class="grid2">
+  <div class="card"><h3>عند وجود PowerShell</h3><p>من المستخدم؟ ما Parent Process؟ ما Command Line؟ هل Script Block Logging متاح؟ ما الاتصالات والملفات الناتجة؟ هل السلوك معتاد لهذا الجهاز؟</p></div>
+  <div class="card"><h3>عند وجود محاولات تسجيل دخول</h3><p>كم حساباً؟ كم محاولة؟ ما المدة؟ هل المصدر واحد؟ هل حصل نجاح؟ هل الحساب حساس؟ هل يوجد MFA أو VPN أو Conditional Access؟</p></div>
+  <div class="card"><h3>عند وجود RDP / SSH</h3><p>من المصدر إلى الوجهة؟ أي حساب؟ هل هذا الوصول متوقع؟ هل جاء بعد نشاط مشبوه أو تسجيل دخول غير معتاد؟</p></div>
+  <div class="card"><h3>عند وجود حساب جديد أو تعديل صلاحيات</h3><p>من أنشأ الحساب؟ هل كان الطلب معتمداً؟ ما المجموعات والصلاحيات؟ هل استخدم الحساب الجديد لاحقاً؟</p></div>
+  <div class="card"><h3>عند وجود نشاط AI مريب</h3><p>أي خدمة AI؟ معتمدة أم لا؟ ما حجم البيانات المرسل إليها؟ من المستخدم ومن الجهاز؟ هل المساعد متصل بأدوات تنفيذية (وكيل)؟</p></div>
+  <div class="card"><h3>عند اشتباه سلسلة فدية</h3><p>هل هناك فجوة سجلات أو مسح 1102؟ هل حُذفت Shadow Copies؟ هل توقف Agent حماية على جهاز؟ هل يوجد ضغط ملفات ضخم أو رفع صادر غير معتاد؟</p></div>
+ </div>
+ <h3>مصطلحات يجب ألا تخلط بينها</h3>
+ <div class="table-wrap"><table><thead><tr><th>المصطلح</th><th>المعنى المختصر</th></tr></thead><tbody>
+ <tr><td>IOC</td><td>مؤشر اختراق مثل Hash أو IP أو Domain أو مسار ملف؛ مفيد لكنه قد يكون قصير العمر أو قابل للتغيير.</td></tr>
+ <tr><td>TTP / ATT&CK</td><td>يصف السلوك والأهداف والطرق التي قد يستخدمها الخصم؛ قد يبقى السلوك مفيداً للتحليل حتى عندما تتغير عناوين IP أو الملفات.</td></tr>
+ <tr><td>CVE</td><td>معرّف لثغرة أمنية معروفة في منتج/إصدار محدد؛ ليس Technique ID ولا يثبت أن الثغرة استُغلت في الحادث.</td></tr>
+ <tr><td>CWE</td><td>تصنيف لأنواع الضعف أو الأخطاء البرمجية؛ أوسع من ثغرة CVE فردية وليس تصنيفاً لسلوك المهاجم.</td></tr>
+ <tr><td>Detection</td><td>منطق أو قاعدة لاكتشاف نمط/سلوك بالاعتماد على بيانات متاحة.</td></tr>
+ <tr><td>Coverage</td><td>مدى قدرة المؤسسة على رؤية أو كشف سلوك معين، وفق معيار واضح ومختبر.</td></tr>
+ <tr><td>False Positive</td><td>تنبيه يبدو مشبوهاً لكنه ناتج عن نشاط شرعي أو تفسير غير صحيح.</td></tr>
+ <tr><td>False Negative</td><td>نشاط ضار لم يكتشفه المنطق أو لم تتوفر له بيانات كافية.</td></tr>
+ <tr><td>Confidence</td><td>درجة ثقتك في الاستنتاج بناءً على جودة وكمية الأدلة، وليست مجرد Severity التنبيه.</td></tr>
+ <tr><td>Pyramid of Pain</td><td>نموذج يوضح أن الصيد على السلوك (TTPs) أوجع للخصم وأدوم أثراً من الصيد على مؤشرات متغيرة مثل IP أو Hash.</td></tr>
+ </tbody></table></div>
+</section>
+
+<section class="section reveal" id="quiz">
+ <div class="section-head"><h2><span class="num">18</span>اختبار تفاعلي — هل فهمت ATT&CK؟</h2><span class="tag">20 سؤالاً</span></div>
+ <p class="muted">اختر إجابة واحدة لكل سؤال ثم اضغط «تصحيح». ستظهر نتيجة كل سؤال وسبب الإجابة. الاختبار للتأكد من الفهم وليس امتحان شهادة.</p>
+ <div id="quizContainer">
+  <div class="quiz-q" data-answer="1" data-explain="Tactic يوضح لماذا يقوم الخصم بالسلوك؛ Technique تشرح كيف يحقّق هدفه."><span class="qcat">الأساسيات</span><h4>1) ما الفرق الأساسي بين Tactic وTechnique؟</h4><label class="option"><input type="radio" name="q1" value="0"> كلاهما اسم آخر للأداة التي يستخدمها المهاجم.</label><label class="option"><input type="radio" name="q1" value="1"> Tactic = لماذا؟ وTechnique = كيف؟</label><label class="option"><input type="radio" name="q1" value="2"> Tactic هو السجل وTechnique هو التنبيه.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="T1110.003 هي Password Spraying، وهي تفصيل أدق من Brute Force T1110."><span class="qcat">الأساسيات</span><h4>2) المعرّف T1110.003 يشير إلى:</h4><label class="option"><input type="radio" name="q2" value="0"> Remote Desktop</label><label class="option"><input type="radio" name="q2" value="1"> PowerShell</label><label class="option"><input type="radio" name="q2" value="2"> Password Spraying</label></div>
+  <div class="quiz-q" data-answer="0" data-explain="اسم العملية وحده لا يثبت الخبث؛ راجع المستخدم والعملية الأم وسطر الأوامر والسياق."><span class="qcat">التحليل</span><h4>3) رأيت powershell.exe على جهاز موظف. ما الاستنتاج الصحيح؟</h4><label class="option"><input type="radio" name="q3" value="0"> أراجع السياق والأدلة قبل تصنيف النشاط.</label><label class="option"><input type="radio" name="q3" value="1"> الجهاز مخترق بالتأكيد.</label><label class="option"><input type="radio" name="q3" value="2"> لا يمكن أن يكون PowerShell جزءاً من هجوم.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="ATT&CK قاعدة معرفة وتصنيف سلوك، بينما SIEM يجمع البيانات ويبحث ويربط الأحداث."><span class="qcat">الأدوات</span><h4>4) هل ATT&CK بديل عن SIEM؟</h4><label class="option"><input type="radio" name="q4" value="0"> نعم، يقوم بجمع السجلات وإطلاق التنبيهات.</label><label class="option"><input type="radio" name="q4" value="1"> لا، هو إطار معرفة يمكن أن يساعد في بناء وتحليل الكشف.</label><label class="option"><input type="radio" name="q4" value="2"> نعم، لكنه يعمل فقط على Linux.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="Data Component يصف البيانات/الخصائص اللازمة للكشف عن سلوك محدد."><span class="qcat">الكشف</span><h4>5) ما المقصود بـ Data Component؟</h4><label class="option"><input type="radio" name="q5" value="0"> اسم مجموعة تهديد.</label><label class="option"><input type="radio" name="q5" value="1"> لوحة لعرض التنبيهات.</label><label class="option"><input type="radio" name="q5" value="2"> نوع محدد من البيانات أو الخصائص التي تساعد في الكشف.</label></div>
+  <div class="quiz-q" data-answer="0" data-explain="Detection Strategy منهج عالي المستوى، وAnalytics تنفيذ أكثر تحديداً لمنطق الكشف."><span class="qcat">الكشف</span><h4>6) أي عبارة أدق؟</h4><label class="option"><input type="radio" name="q6" value="0"> Strategy منهج للكشف، وAnalytic منطق/تنفيذ أكثر تحديداً.</label><label class="option"><input type="radio" name="q6" value="1"> كلاهما اسم لنوع Malware.</label><label class="option"><input type="radio" name="q6" value="2"> Analytic يعني حساب مستخدم.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="لا يجب السعي إلى 100% Coverage بشكل أعمى؛ الأولوية حسب المخاطر والبيئة واختبار الكشف."><span class="qcat">التغطية</span><h4>7) هل يجب أن تكون كل خانات Matrix مغطاة باللون الأخضر؟</h4><label class="option"><input type="radio" name="q7" value="0"> نعم، هذا دليل أن المؤسسة آمنة تماماً.</label><label class="option"><input type="radio" name="q7" value="1"> لا، التغطية تُحدد حسب التهديدات والأصول والبيانات والاختبارات.</label><label class="option"><input type="radio" name="q7" value="2"> نعم، حتى لو لم تتوفر سجلات.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="T1021.001 هي Remote Desktop Protocol، وتندرج ضمن Remote Services."><span class="qcat">الأساسيات</span><h4>8) أي Sub-technique تخص RDP؟</h4><label class="option"><input type="radio" name="q8" value="0"> T1059.001</label><label class="option"><input type="radio" name="q8" value="1"> T1110.003</label><label class="option"><input type="radio" name="q8" value="2"> T1021.001</label></div>
+  <div class="quiz-q" data-answer="0" data-explain="المصفوفة تصنف سلوكاً مرصوداً ولا تستوعب بالضرورة كل أسلوب ممكن أو جديد."><span class="qcat">الأساسيات</span><h4>9) هل كل سلوك هجومي ممكن موجود بالضرورة في ATT&CK؟</h4><label class="option"><input type="radio" name="q9" value="0"> لا، المصفوفة لا توثق كل سلوك ممكن أو جديد.</label><label class="option"><input type="radio" name="q9" value="1"> نعم، هي قائمة كاملة ونهائية.</label><label class="option"><input type="radio" name="q9" value="2"> نعم، بشرط استخدام Windows.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="المحلل يبدأ بالدليل، ثم يختار التصنيف الذي يفسر السلوك؛ لا يبدأ بالـID ثم يبحث عن إثبات له."><span class="qcat">التحليل</span><h4>10) ما الترتيب الأفضل عند تحليل Alert؟</h4><label class="option"><input type="radio" name="q10" value="0"> اختر Technique عشوائية ثم ابحث عن شيء يؤيدها.</label><label class="option"><input type="radio" name="q10" value="1"> افهم التنبيه واجمع الأدلة ثم اربط السلوك بتقنية مناسبة.</label><label class="option"><input type="radio" name="q10" value="2"> لون الخانة في Navigator ثم أغلق التنبيه.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="Event ID مثل 4625 هو حدث Windows، أما T1110.003 فهو معرّف ATT&CK لسلوك Password Spraying."><span class="qcat">السجلات</span><h4>11) ما الفرق بين Windows Event ID 4625 وATT&CK ID T1110.003؟</h4><label class="option"><input type="radio" name="q11" value="0"> كلاهما يصفان التقنية نفسها.</label><label class="option"><input type="radio" name="q11" value="1"> الأول حدث سجل فشل مصادقة، والثاني تصنيف سلوك هجوم محتمل.</label><label class="option"><input type="radio" name="q11" value="2"> الأول تكتيك والثاني اسم SIEM.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="وجود PowerShell أو RDP قد يكون شرعياً؛ لا تصنف النشاط دون سياق ودليل يدعم ذلك."><span class="qcat">التحليل</span><h4>12) رأيت PowerShell يعمل على جهاز خادم. ما التصرف الأفضل؟</h4><label class="option"><input type="radio" name="q12" value="0"> أعتبره هجوماً مباشرة.</label><label class="option"><input type="radio" name="q12" value="1"> أبحث عن Technique ID وأغلق التنبيه.</label><label class="option"><input type="radio" name="q12" value="2"> أفحص المستخدم والعملية الأم وسطر الأوامر والتوقيت والاتصالات والسياق.</label></div>
+  <div class="quiz-q" data-answer="0" data-explain="تم إهمال نموذج Data Sources في v18 ولم تعد تضاف إليه مصادر جديدة، بينما بقيت Data Components جزءاً من نموذج الكشف الحديث."><span class="qcat">الكشف</span><h4>13) ما الصحيح بشأن Data Sources وData Components؟</h4><label class="option"><input type="radio" name="q13" value="0"> تم إهمال نموذج Data Sources القديم، أما Data Components فهي مهمة في نموذج الكشف الحديث.</label><label class="option"><input type="radio" name="q13" value="1"> كلاهما حُذف تماماً.</label><label class="option"><input type="radio" name="q13" value="2"> Data Components هي اسم آخر لـSIEM.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="Navigator أداة عرض وطبقات؛ لا تجمع Telemetry ولا تثبت أن القاعدة نجحت في الإنتاج."><span class="qcat">الأدوات</span><h4>14) ما وظيفة ATT&CK Navigator؟</h4><label class="option"><input type="radio" name="q14" value="0"> جمع وتحليل Windows Logs.</label><label class="option"><input type="radio" name="q14" value="1"> عرض المصفوفة والطبقات والتغطية أو خطط الاختبار بصرياً.</label><label class="option"><input type="radio" name="q14" value="2"> عزل الأجهزة المخترقة تلقائياً.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="اللون لا يثبت التغطية؛ يجب توثيق البيانات والمنطق ونتيجة الاختبار والبيئة التي جرى فيها الاختبار."><span class="qcat">التغطية</span><h4>15) متى تصف Technique بأنها مغطاة بكشف مختبر؟</h4><label class="option"><input type="radio" name="q15" value="0"> عندما نلوّنها بالأخضر.</label><label class="option"><input type="radio" name="q15" value="1"> عندما توجد صفحة Detection Strategy فقط.</label><label class="option"><input type="radio" name="q15" value="2"> عندما توجد Telemetry ومنطق كشف واختبار موثق ونتيجة يمكن إعادة التحقق منها.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="T1699 هي Direct Prompt Injection: أوامر تُدخل مباشرة في مدخلات نظام AI لتجاوز تعليماته."><span class="qcat">الذكاء الاصطناعي</span><h4>16) في ATT&CK v20، ماذا تصف التقنية T1699؟</h4><label class="option"><input type="radio" name="q16" value="0"> إخراج البيانات عبر خدمة تخزين سحابية.</label><label class="option"><input type="radio" name="q16" value="1"> حقن أوامر مباشرة في مدخلات نظام ذكاء اصطناعي لتجاوز تعليماته.</label><label class="option"><input type="radio" name="q16" value="2"> تجاوز CAPTCHA لأتمتة الهجمات.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="الصيد الناضج يبدأ بفرضية قابلة للاختبار مبنية على تقنية أو فجوة تغطية، لا بتصفح عشوائي أو انتظار التنبيهات."><span class="qcat">الصيد</span><h4>17) ما نقطة البداية الصحيحة في عملية Threat Hunting ناضجة؟</h4><label class="option"><input type="radio" name="q17" value="0"> تصفح السجلات عشوائياً حتى يلفت نظري شيء غريب.</label><label class="option"><input type="radio" name="q17" value="1"> فرضية قابلة للاختبار مبنية على تقنية ATT&CK أو فجوة تغطية أو تقرير تهديد.</label><label class="option"><input type="radio" name="q17" value="2"> انتظار تنبيه من EDR ثم البحث عن مثله.</label></div>
+  <div class="quiz-q" data-answer="2" data-explain="MTTD هو متوسط الزمن من بدء النشاط الخبيث حتى اكتشافه — مقياس سرعة الرؤية لا الاستجابة."><span class="qcat">المقاييس</span><h4>18) ماذا يقيس مقياس MTTD؟</h4><label class="option"><input type="radio" name="q18" value="0"> متوسط زمن إغلاق التنبيهات الكاذبة.</label><label class="option"><input type="radio" name="q18" value="1"> عدد القواعد المنشورة في SIEM شهرياً.</label><label class="option"><input type="radio" name="q18" value="2"> متوسط الزمن من بدء النشاط الخبيث حتى اكتشافه.</label></div>
+  <div class="quiz-q" data-answer="0" data-explain="مزيج إضعاف الدفاعات وفجوة/مسح السجلات وحذف Shadow Copies في نافذة قصيرة هو إعلان فدية قادم؛ التعامل معها كأحداث منفصلة يفقد الإنذار."><span class="qcat">الفدية</span><h4>19) رصدت هذه الأحداث خلال ساعة واحدة: مسح سجل Security (1102)، توقف EDR على جهاز، وحذف Shadow Copies. ما التفسير الأرجح؟</h4><label class="option"><input type="radio" name="q19" value="0"> سلسلة فدية محتملة قيد التحضير — تصعيد فوري كحادث واحد مترابط.</label><label class="option"><input type="radio" name="q19" value="1"> ثلاثة أحداث مستقلة منخفضة الخطورة تُغلق منفصلة.</label><label class="option"><input type="radio" name="q19" value="2"> تحديث Windows عادي؛ لا إجراء مطلوب.</label></div>
+  <div class="quiz-q" data-answer="1" data-explain="ATLAS إطار MITRE المتخصص في تهديدات أنظمة AI/ML؛ المؤسسات التي تستخدم AI تحتاج ATT&CK + ATLAS معاً."><span class="qcat">الذكاء الاصطناعي</span><h4>20) مؤسستك نشرت مساعداً داخلياً يعتمد على LLM ومتصلاً بالبريد. أي إطار يجب أن يُضاف إلى ATT&CK عند تقييم التهديدات؟</h4><label class="option"><input type="radio" name="q20" value="0"> Cyber Kill Chain فقط؛ لا يوجد إطار مخصص.</label><label class="option"><input type="radio" name="q20" value="1"> MITRE ATLAS — الإطار المتخصص في تهديدات أنظمة الذكاء الاصطناعي وتعلم الآلة.</label><label class="option"><input type="radio" name="q20" value="2"> D3FEND فقط؛ يغطي كل هجمات AI دفاعياً.</label></div>
+ </div>
+ <div class="quiz-controls" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="gradeQuiz" type="button">تصحيح الإجابات</button><button class="btn" id="resetQuiz" type="button">إعادة الاختبار</button></div>
+ <div class="quiz-result" id="quizResult" aria-live="polite"></div>
+</section>
+
+<section class="section reveal" id="sources">
+ <div class="section-head"><h2><span class="num">19</span>المراجع الرسمية — ارجع إليها عند الحاجة</h2><span class="tag">MITRE ATT&CK v20.1</span></div>
+ <p>تم إعداد الشرح بالاستناد إلى مواد MITRE الرسمية، وتم التحقق من الإصدارات والمعرّفات والأعداد بتاريخ 13 ديسمبر 2026. استخدم الموقع الرسمي عند التحقق من تعريف Technique أو الإصدار أو Detection Strategy؛ لا تعتمد على صور Matrix قديمة وحدها.</p>
+ <div class="source-list">
+  <div class="source cat-official"><b>MITRE — Get Started</b><span class="muted">تعريف الإطار والمكونات وحالات الاستخدام والتحذيرات من سوء استخدامه.</span><br><a href="https://attack.mitre.org/resources/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Enterprise Matrix</b><span class="muted">عرض التكتيكات والتقنيات والمنصات في Enterprise.</span><br><a href="https://attack.mitre.org/matrices/enterprise/" target="_blank" rel="noopener noreferrer">فتح المصفوفة ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Version History</b><span class="muted">مراجعة الإصدارات الحالية والقديمة (الحالي v20.1).</span><br><a href="https://attack.mitre.org/resources/versions/" target="_blank" rel="noopener noreferrer">فتح سجل الإصدارات ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Updates October 2026 (v20)</b><span class="muted">تفاصيل تحديث v20 بما فيه تقنيات الذكاء الاصطناعي الجديدة والأعداد.</span><br><a href="https://attack.mitre.org/resources/updates/updates-october-2026/" target="_blank" rel="noopener noreferrer">فتح التحديثات ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Detection Strategies</b><span class="muted">منهجيات الكشف المرتبطة بالتقنيات.</span><br><a href="https://attack.mitre.org/detectionstrategies/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Analytics</b><span class="muted">منطق الكشف الأكثر تحديداً حسب المنصة.</span><br><a href="https://attack.mitre.org/analytics/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Data Components</b><span class="muted">خصائص البيانات المطلوبة لاكتشاف السلوك.</span><br><a href="https://attack.mitre.org/datacomponents/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — ATT&CK Data &amp; Tools</b><span class="muted">Navigator وWorkbench وSTIX وطرق الوصول إلى البيانات.</span><br><a href="https://attack.mitre.org/resources/attack-data-and-tools/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Data Sources (Legacy)</b><span class="muted">الصفحة القديمة، مع ملاحظة إيقاف تطوير Data Sources منذ v18.</span><br><a href="https://attack.mitre.org/datasources/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — Enterprise Tactics</b><span class="muted">الأهداف التكتيكية ومعانيها ومعرّفات TA (بما فيها Stealth وDefense Impairment).</span><br><a href="https://attack.mitre.org/tactics/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1059 Command and Scripting Interpreter</b><span class="muted">مثال عملي على Technique وتفرعات PowerShell وغيرها.</span><br><a href="https://attack.mitre.org/techniques/T1059/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1685 Disable or Modify Tools</b><span class="muted">مرجع الإصدار الحالي لتعطيل أدوات الحماية والتسجيل.</span><br><a href="https://attack.mitre.org/techniques/T1685/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1685.005 Clear Windows Event Logs</b><span class="muted">مرجع مسح سجلات أحداث Windows.</span><br><a href="https://attack.mitre.org/techniques/T1685/005/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1699 Direct Prompt Injection</b><span class="muted">مرجع تقنية حقن التعليمات المباشرة في أنظمة AI (جديدة في v20).</span><br><a href="https://attack.mitre.org/techniques/T1699/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1700 AI-Enabled Exfiltration</b><span class="muted">مرجع إخراج البيانات عبر خدمات الذكاء الاصطناعي (جديدة في v20).</span><br><a href="https://attack.mitre.org/techniques/T1700/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — T1588.007 Obtain Capabilities: AI</b><span class="muted">حصول الخصوم على أدوات ذكاء اصطناعي لدعم العملية الهجومية.</span><br><a href="https://attack.mitre.org/techniques/T1588/007/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — ATT&amp;CK Navigator</b><span class="muted">أداة الطبقات والتصور الرسمية.</span><br><a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener noreferrer">فتح الأداة ↗</a></div>
+  <div class="source cat-official"><b>MITRE — ATLAS</b><span class="muted">إطار تهديدات أنظمة الذكاء الاصطناعي وتعلم الآلة — نظير ATT&CK لعالم AI.</span><br><a href="https://atlas.mitre.org/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — D3FEND</b><span class="muted">قاعدة معرفة دفاعية مكملة لفهم تدابير الحماية.</span><br><a href="https://d3fend.mitre.org/" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-official"><b>MITRE — ATT&amp;CK Design and Philosophy</b><span class="muted">الورقة الرسمية لفلسفة تصميم الإطار وطريقة بنائه.</span><br><a href="https://attack.mitre.org/docs/ATT&CK_Design_and_Philosophy.pdf" target="_blank" rel="noopener noreferrer">فتح الورقة ↗</a></div>
+  <div class="source cat-vendor"><b>Microsoft Learn — Sysmon Events</b><span class="muted">قائمة أحداث Sysmon وتفاصيل ما يسجله كل Event ID.</span><br><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-vendor"><b>Microsoft Learn — PowerShell Logging</b><span class="muted">شرح Module Logging وScript Block Logging وسياسات تسجيل PowerShell.</span><br><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-vendor"><b>Microsoft Learn — Windows Security Auditing</b><span class="muted">مرجع إعدادات التدقيق وأحداث Windows الأمنية.</span><br><a href="https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-audit-logon-events" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>
+  <div class="source cat-community"><b>Sigma HQ — GitHub</b><span class="muted">مستودع قواعد Sigma المفتوحة مع وسوم ATT&CK (للقراءة والتعلم).</span><br><a href="https://github.com/SigmaHQ/sigma" target="_blank" rel="noopener noreferrer">فتح المستودع ↗</a></div>
+ </div>
+ <div class="callout"><strong>أفضل طريقة لاستخدام هذا المرجع</strong>اقرأ القسم، ثم افتح صفحة Technique رسمية، ثم اكتب في مختبرك: ما السلوك؟ ما الدليل؟ ما السجل؟ ما البديل الشرعي؟ ما الذي أحتاج تصعيده؟ هذه الخطوات أهم من حفظ رقم التقنية وحده.</div>
+</section>
+<div class="foot">MITRE ATT&CK SOC Study Guide — النسخة الاحترافية 4.0 — Obsidian Edition • إعداد تعليمي عربي للمذاكرة والمراجعة والصيد • الإصدار المرجعي v20.1 • مراجعة المحتوى والتحقق: 13 ديسمبر 2026 • <span id="lastSaved">التقدم محفوظ محلياً في هذا المتصفح عند استخدام خانات الإنجاز.</span></div>
+</main>
+</div>
+<button class="to-top" id="toTop" type="button" title="العودة إلى الأعلى" aria-label="العودة إلى الأعلى">↑</button>
+
+<!-- Quick search modal -->
+<div class="modal-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="بحث شامل في الدليل">
+ <div class="modal">
+  <input type="text" id="globalSearch" placeholder="ابحث في الأقسام والتقنيات… (Esc للإغلاق)" autocomplete="off" aria-label="بحث شامل">
+  <div class="modal-results" id="searchResults"></div>
+  <div class="modal-hint"><span>↑↓ للتنقل • Enter للانتقال</span><span>Ctrl+K لفتح البحث</span></div>
+ </div>
+</div>
+
+<!-- Progress import/export modal -->
+<div class="modal-overlay" id="ioOverlay" role="dialog" aria-modal="true" aria-label="إدارة التقدم">
+ <div class="modal">
+  <input type="text" id="ioTitle" value="إدارة تقدمك — نسخ JSON للنسخ الاحتياطي أو استعادته" disabled style="cursor:default;font-weight:700" aria-label="عنوان">
+  <div class="modal-results" style="padding:14px">
+   <textarea class="io-area" id="ioArea" aria-label="بيانات التقدم JSON"></textarea>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn primary" id="ioSave" type="button">تصدير التقدم هنا (نسخ احتياطي)</button>
+    <button class="btn" id="ioImport" type="button">استيراد من النص</button>
+    <button class="btn subtle" id="ioClose" type="button">إغلاق</button>
+   </div>
+   <p class="muted" style="font-size:11.5px;margin:10px 0 0">التقدم يُحفظ تلقائياً في متصفحك (localStorage). انسخ النص إلى ملف لتتمكن من نقله إلى متصفح آخر.</p>
+  </div>
+ </div>
+</div>
+
+<script>
+(() => {
+ "use strict";
+ const $ = (s,root=document) => root.querySelector(s);
+ const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+ const storageKey = 'mitre_attack_soc_guide_pro_v2';
+ let saved = {};
+ try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch(e) { saved = {}; }
+ function persist(){
+   try { localStorage.setItem(storageKey, JSON.stringify(saved)); $('#lastSaved').textContent='تم حفظ التقدم محلياً في هذا المتصفح.'; }
+   catch(e) { $('#lastSaved').textContent='تعذر حفظ التقدم تلقائياً في هذا المتصفح.'; }
+ }
+ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+ /* ---- Read progress indicator ---- */
+ function updateRead(){const doc=document.documentElement;const max=doc.scrollHeight-innerHeight;$('#readProgress').style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';}
+ addEventListener('scroll',updateRead,{passive:true});updateRead();
+
+ /* ---- Back to top ---- */
+ const toTop=$('#toTop');
+ addEventListener('scroll',()=>{toTop.classList.toggle('show',scrollY>600);},{passive:true});
+ toTop.addEventListener('click',()=>scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'}));
+
+ /* ---- Reveal on scroll ---- */
+ if('IntersectionObserver' in window && !reduceMotion){
+   const ro=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('vis');ro.unobserve(en.target);}}),{threshold:.06});
+   $$('.reveal').forEach(el=>ro.observe(el));
+ } else { $$('.reveal').forEach(el=>el.classList.add('vis')); }
+
+ /* ---- Saved checklist controls ---- */
+ $$('.save-check').forEach(cb=>{
+   const k=cb.dataset.key; cb.checked=!!saved[k];
+   const row=cb.closest('.check-row'); if(row&&cb.checked) row.classList.add('done');
+   cb.addEventListener('change',()=>{saved[k]=cb.checked; if(row) row.classList.toggle('done',cb.checked);persist();updatePlan();});
+ });
+ function updatePlan(){const checks=$$('.plan-check');if(!checks.length)return;const n=checks.filter(x=>x.checked).length;const pct=Math.round(n/checks.length*100);$('#planBar').style.width=pct+'%';$('#planPct').textContent=pct+'% ('+n+'/'+checks.length+')';}
+ updatePlan();
+
+ /* ---- Expand / collapse ---- */
+ let expanded=false;
+ $('#expandBtn').addEventListener('click',()=>{expanded=!expanded;$$('details').forEach(d=>d.open=expanded);const lbl=$('#expandBtn .lbl');if(lbl)lbl.textContent=expanded?'طي الأقسام':'فتح الأقسام';});
+
+ /* ---- Theme (dark default / light) ---- */
+ if(saved.theme==='light') document.body.classList.add('light');
+ $('#themeBtn').addEventListener('click',()=>{
+   document.body.classList.toggle('light');
+   saved.theme=document.body.classList.contains('light')?'light':'dark';persist();
+   const meta=document.querySelector('meta[name="theme-color"]');
+   if(meta)meta.setAttribute('content',document.body.classList.contains('light')?'#f7f8fb':'#08090d');
+ });
+ $('#printBtn').addEventListener('click',()=>window.print());
+
+ /* ---- Technology search + tactic filter ---- */
+ const techCards=$$('.tech-card');
+ let activeFilter='all';
+ function applyTech(){
+   const q=$('#techSearch').value.trim().toLowerCase();
+   let n=0;
+   techCards.forEach(c=>{
+     const matchesQ=!q||(c.innerText+' '+c.dataset.search).toLowerCase().includes(q);
+     const matchesF=activeFilter==='all'||c.dataset.tactic===activeFilter;
+     const show=matchesQ&&matchesF;
+     c.style.display=show?'':'none'; if(show)n++;
+   });
+   $('#techCount').textContent=n+' نتيجة';
+ }
+ $('#techSearch').addEventListener('input',applyTech);
+ $$('#techFilters .chip').forEach(ch=>ch.addEventListener('click',()=>{
+   $$('#techFilters .chip').forEach(x=>x.classList.remove('active'));
+   ch.classList.add('active');activeFilter=ch.dataset.f;applyTech();
+ }));
+
+ /* ---- Flashcards (14) with shuffle ---- */
+ const flash=[
+  ['Tactic تعني ماذا؟','الهدف أو السبب الذي يحاول الخصم تحقيقه — Why.'],
+  ['Technique تعني ماذا؟','كيف ينفذ الخصم سلوكاً لتحقيق هدف تكتيكي — How.'],
+  ['Sub-technique هي؟','تفصيل أكثر تحديداً لطريقة تنفيذ Technique.'],
+  ['Procedure هي؟','تطبيق فعلي محدد للتقنية كما لوحظ في حادث أو بواسطة خصم.'],
+  ['هل ATT&CK أداة SIEM؟','لا. هو قاعدة معرفة تصف سلوك الخصوم وتساعد في تنظيم التحليل والكشف.'],
+  ['ما دور Data Component؟','تحديد نوع البيانات أو الخصائص التي نحتاجها لرؤية سلوك معين.'],
+  ['ما دور Detection Strategy؟','تقديم منهج عالي المستوى لاكتشاف Technique معينة.'],
+  ['متى أربط Technique بتنبيه؟','بعد فهم السلوك والتحقق من الأدلة والسياق، وليس بسبب اسم التنبيه وحده.'],
+  ['ما هي T1699 الجديدة في v20؟','Direct Prompt Injection: حقن أوامر مباشرة في مدخلات نظام ذكاء اصطناعي لتجاوز تعليماته.'],
+  ['ماذا يقيس MTTD؟','متوسط الزمن من بدء النشاط الخبيث حتى اكتشافه — سرعة الرؤية.'],
+  ['لماذا الصيد على TTPs أقوى من الصيد على IOCs؟ (Pyramid of Pain)','لأن السلوك أصعب تغييراً من IP أو Hash؛ الكشف عليه يوجع الخصم أكثر ويدوم أثره.'],
+  ['ما الإشارة المبكرة القاطعة لسلسلة فدية قادمة؟','مزيج إضعاف أدوات الحماية + مسح/فجوة السجلات (1102) + حذف Shadow Copies في نافذة زمنية قصيرة.'],
+  ['ما هي Sigma؟','صيغة مفتوحة المصدر لوصف قواعد كشف السجلات بشكل محايد للمنصة، وتُوسم بتقنيات ATT&CK وتُحوَّل إلى صيغ SIEM فعلية.'],
+  ['ما هو MITRE ATLAS؟','إطار MITRE المتخصص في تهديدات ومهاجمة أنظمة الذكاء الاصطناعي وتعلم الآلة — نظير ATT&CK لعالم AI.']
+ ];
+ let fi=0, flipped=false;
+ function drawFlash(){ $('#flashFront').textContent=flash[fi][0];$('#flashBack').textContent=flash[fi][1];$('#flashIndex').textContent=(fi+1)+' / '+flash.length;$('#flashcard').classList.toggle('flipped',flipped); }
+ $('#flashcard').addEventListener('click',()=>{flipped=!flipped;drawFlash();});
+ $('#flashcard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipped=!flipped;drawFlash();}});
+ $('#nextFlash').addEventListener('click',()=>{fi=(fi+1)%flash.length;flipped=false;drawFlash();});
+ $('#prevFlash').addEventListener('click',()=>{fi=(fi-1+flash.length)%flash.length;flipped=false;drawFlash();});
+ $('#shuffleFlash').addEventListener('click',()=>{
+   for(let i=flash.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flash[i],flash[j]]=[flash[j],flash[i]];}
+   fi=0;flipped=false;drawFlash();
+ });
+ drawFlash();
+
+ /* ---- Copy buttons ---- */
+ function bindCopy(btnId,srcId){
+   const btn=$(btnId); if(!btn) return;
+   btn.addEventListener('click',async()=>{
+     const t=$(srcId).textContent;
+     let ok=false;
+     try{await navigator.clipboard.writeText(t);ok=true;}
+     catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok=true;}catch(e2){ok=false;}}
+     btn.textContent=ok?'تم النسخ ✓':'تعذر النسخ — انسخ يدوياً';
+     setTimeout(()=>btn.textContent=btn.dataset.label,1800);
+   });
+   btn.dataset.label=btn.textContent;
+ }
+ bindCopy('#copyTemplate','#reportTemplate');
+ bindCopy('#copySpl','#splExample');
+ bindCopy('#copyHunt','#huntExample');
+ bindCopy('#copySigma','#sigmaExample');
+
+ /* ---- Quiz ---- */
+ $('#gradeQuiz').addEventListener('click',()=>{
+  const qs=$$('.quiz-q');let score=0,answered=0;
+  qs.forEach(q=>{const chosen=$('input:checked',q);const correct=Number(q.dataset.answer);const old=$('.feedback',q);if(old)old.remove();const fb=document.createElement('div');fb.className='feedback';
+   if(!chosen){fb.textContent='لم تتم الإجابة. '+q.dataset.explain;fb.classList.add('wrong');}
+   else{answered++;if(Number(chosen.value)===correct){score++;fb.textContent='إجابة صحيحة. '+q.dataset.explain;fb.classList.add('correct');}else{fb.textContent='ليست الإجابة الصحيحة. '+q.dataset.explain;fb.classList.add('wrong');}}
+   q.appendChild(fb);});
+  const pct=Math.round(score/qs.length*100);const result=$('#quizResult');result.style.display='block';
+  let msg=pct>=90?'ممتاز — فهمك قوي. انتقل إلى تطبيق التحليل والصيد في المختبر.':pct>=70?'جيد جداً — راجع الأسئلة التي أخطأت فيها ثم طبّق مثالاً عملياً.':pct>=50?'بداية جيدة — أعد قراءة الفرق بين المكونات وسير عمل SOC والقسم الجديد عن AI والفدية.':'ارجع إلى الأقسام 3 و5 و8 و7 و10، ثم أعد الاختبار.';
+  result.innerHTML='<b>نتيجتك: '+score+' / '+qs.length+' ('+pct+'%)</b><p>'+msg+'</p><small>تمت الإجابة عن '+answered+' من '+qs.length+' أسئلة.</small>';
+  result.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'nearest'});
+ });
+ $('#resetQuiz').addEventListener('click',()=>{$$('#quizContainer input').forEach(x=>x.checked=false);$$('.quiz-q .feedback').forEach(x=>x.remove());$('#quizResult').style.display='none';});
+
+ /* ---- Sidebar active state ---- */
+ const sections=$$('main section[id]');const links=$$('.navlink');
+ const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));}})},{rootMargin:'-25% 0px -65% 0px'});
+ sections.forEach(s=>observer.observe(s));
+
+ /* ---- Coverage playground ---- */
+ const pgTechs=[
+  {id:'T1566',name:'Phishing (وصول أولي)'},
+  {id:'T1190',name:'Exploit Public-Facing App'},
+  {id:'T1078',name:'Valid Accounts'},
+  {id:'T1059.001',name:'PowerShell (تنفيذ)'},
+  {id:'T1053.005',name:'Scheduled Task (استمرارية)'},
+  {id:'T1003.001',name:'LSASS Memory'},
+  {id:'T1021.001',name:'RDP (حركة جانبية)'},
+  {id:'T1685.001',name:'تعطيل سجلات Windows'},
+  {id:'T1105',name:'Ingress Tool Transfer'},
+  {id:'T1567.002',name:'Exfil إلى تخزين سحابي'},
+  {id:'T1490',name:'Inhibit System Recovery'},
+  {id:'T1486',name:'Data Encrypted for Impact'}
+ ];
+ const lvNames=['لا نعرف','رؤية','منطق كشف','مختبرة','تشغيلي'];
+ const pgGrid=$('#pgGrid');
+ if(pgGrid){
+   saved.pg=saved.pg||{};
+   pgTechs.forEach(t=>{
+     const cell=document.createElement('div');
+     cell.className='pg-cell';cell.tabIndex=0;cell.setAttribute('role','button');
+     cell.setAttribute('aria-label','تغطية '+t.name+' '+t.id);
+     cell.innerHTML='<span>'+t.name+' <span class="pg-id">'+t.id+'</span></span><span class="pg-lv" data-lv="'+(saved.pg[t.id]||0)+'">'+lvNames[saved.pg[t.id]||0]+'</span>';
+     const cycle=()=>{
+       const lv=((saved.pg[t.id]||0)+1)%5;
+       saved.pg[t.id]=lv;persist();
+       $('.pg-lv',cell).dataset.lv=lv;$('.pg-lv',cell).textContent=lvNames[lv];
+       updatePg();
+     };
+     cell.addEventListener('click',cycle);
+     cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cycle();}});
+     pgGrid.appendChild(cell);
+   });
+   function updatePg(){
+     const total=pgTechs.length;
+     const cnt=f=>pgTechs.filter(t=>(saved.pg[t.id]||0)>=f).length;
+     $('#pgVis').textContent=Math.round(cnt(1)/total*100)+'%';
+     $('#pgDet').textContent=Math.round(cnt(3)/total*100)+'%';
+     $('#pgOps').textContent=Math.round(cnt(4)/total*100)+'%';
+     $('#pgHint').textContent='اضغط أي تقنية للتدرج: 0 لا نعرف → 1 رؤية → 2 منطق كشف → 3 مختبرة → 4 تشغيلي. النسب تُحسب من مجموع تقييماتك — تماماً كملف Layer في Navigator.';
+   }
+   updatePg();
+   $('#pgReset').addEventListener('click',()=>{saved.pg={};persist();$$('.pg-cell .pg-lv').forEach((el,i)=>{el.dataset.lv=0;el.textContent=lvNames[0];});updatePg();});
+   $('#pgExport').addEventListener('click',()=>{
+     const data=JSON.stringify({exported:new Date().toISOString().slice(0,10),attack_version:'v20.1',coverage:saved.pg},null,2);
+     const ta=document.createElement('textarea');ta.value=data;document.body.appendChild(ta);ta.select();
+     let ok=false;try{document.execCommand('copy');ok=true;}catch(e){}
+     ta.remove();
+     $('#pgExport').textContent=ok?'تم نسخ التقييم JSON ✓':'افتح إدارة التقدم لعرض JSON';
+     setTimeout(()=>$('#pgExport').textContent='تصدير التقييم JSON',1800);
+   });
+ }
+
+ /* ---- Global quick search (Ctrl+K) ---- */
+ const overlay=$('#searchOverlay'), gsInput=$('#globalSearch'), gsResults=$('#searchResults');
+ let selIdx=0, currentResults=[];
+ function buildIndex(){
+   const idx=[];
+   $$('.navlink').forEach(a=>{
+     const target=document.getElementById(a.getAttribute('href').slice(1));
+     const num=a.querySelector('b')?a.querySelector('b').textContent.trim():'';
+     if(target) idx.push({title:a.textContent.replace(/^\d+\s*/,'').replace(/جديد/g,'').trim(),sub:'القسم '+num+' — تصفح الدليل',href:a.getAttribute('href'),el:target,type:'section'});
+   });
+   $$('.tech-card').forEach(c=>{
+     const id=$('.id',c)?$('.id',c).textContent:'';
+     const name=$('h4',c)?$('h4',c).textContent.replace('🆕','').trim():'';
+     idx.push({title:id+' — '+name,sub:'تقنية • القسم 04',href:'#matrix',el:c,type:'tech'});
+   });
+   return idx;
+ }
+ const searchIndex=buildIndex();
+ function norm(s){return (s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');}
+ function doSearch(q){
+   gsResults.innerHTML='';selIdx=0;
+   if(!q.trim()){gsResults.innerHTML='<div class="modal-hint" style="border:0">اكتب للبحث في 19 قسماً و53 تقنية…</div>';currentResults=[];return;}
+   const nq=norm(q);
+   currentResults=searchIndex.filter(it=>norm(it.title).includes(nq)||norm(it.sub).includes(nq)||(it.el.dataset.search&&norm(it.el.dataset.search).includes(nq))).slice(0,30);
+   if(!currentResults.length){gsResults.innerHTML='<div class="modal-hint" style="border:0">لا نتائج لـ«'+q.replace(/</g,'&lt;')+'»</div>';return;}
+   currentResults.forEach((r,i)=>{
+     const b=document.createElement('button');
+     b.type='button';b.className='modal-result'+(i===0?' sel':'');
+     b.innerHTML='<span class="r-id">'+(r.type==='tech'?'T':'§')+'</span> '+r.title.replace(/</g,'&lt;')+'<small>'+r.sub+'</small>';
+     b.addEventListener('click',()=>goTo(r));
+     gsResults.appendChild(b);
+   });
+ }
+ function goTo(r){
+   closeSearch();
+   r.el.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+   const target=r.el;
+   target.style.transition='box-shadow .9s';target.style.boxShadow='0 0 0 3px var(--cyan)';
+   setTimeout(()=>{target.style.boxShadow='';},1600);
+ }
+ function openSearch(){overlay.classList.add('open');gsInput.value='';doSearch('');gsInput.focus();}
+ function closeSearch(){overlay.classList.remove('open');}
+ $('#quickSearchBtn').addEventListener('click',openSearch);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeSearch();});
+ gsInput.addEventListener('input',e=>doSearch(e.target.value));
+ gsInput.addEventListener('keydown',e=>{
+   const items=$$('.modal-result',gsResults);
+   if(e.key==='Escape')closeSearch();
+   else if(e.key==='ArrowDown'&&items.length){e.preventDefault();selIdx=Math.min(items.length-1,selIdx+1);items.forEach((it,i)=>it.classList.toggle('sel',i===selIdx));items[selIdx].scrollIntoView({block:'nearest'});}
+   else if(e.key==='ArrowUp'&&items.length){e.preventDefault();selIdx=Math.max(0,selIdx-1);items.forEach((it,i)=>it.classList.toggle('sel',i===selIdx));items[selIdx].scrollIntoView({block:'nearest'});}
+   else if(e.key==='Enter'&&currentResults[selIdx]){goTo(currentResults[selIdx]);}
+ });
+ addEventListener('keydown',e=>{
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();overlay.classList.contains('open')?closeSearch():openSearch();}
+   if(e.key==='Escape'){closeSearch();closeIo();}
+ });
+
+ /* ---- Progress import/export ---- */
+ const ioOverlay=$('#ioOverlay'), ioArea=$('#ioArea');
+ function openIo(){overlay.classList.remove('open');ioOverlay.classList.add('open');ioArea.value='';}
+ function closeIo(){ioOverlay.classList.remove('open');}
+ $('#progressBtn').addEventListener('click',openIo);
+ $('#ioClose').addEventListener('click',closeIo);
+ ioOverlay.addEventListener('click',e=>{if(e.target===ioOverlay)closeIo();});
+ $('#ioSave').addEventListener('click',()=>{ioArea.value=JSON.stringify(saved,null,2);ioArea.focus();ioArea.select();});
+ $('#ioImport').addEventListener('click',()=>{
+   try{
+     const obj=JSON.parse(ioArea.value);
+     if(typeof obj!=='object'||obj===null||Array.isArray(obj)) throw new Error('not object');
+     saved=Object.assign({},saved,obj);
+     persist();
+     $$('.save-check').forEach(cb=>{if(cb.dataset.key in saved){cb.checked=!!saved[cb.dataset.key];const row=cb.closest('.check-row');if(row)row.classList.toggle('done',cb.checked);}});
+     updatePlan();
+     alert('تم استيراد التقدم بنجاح ✓');
+     closeIo();
+   }catch(err){alert('النص ليس JSON صالحاً للتقدم. الصق نصاً ناتجاً عن زر التصدير.');}
+ });
+})();
+</script>
+</body>
+</html>
